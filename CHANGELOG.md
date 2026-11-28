@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.82 — 28 Nov 2026
+
+- Standard construction materials in ERPNext Items: 110 materials for a full house build (cement, sand and aggregate, blocks, reinforcement, timber, roofing, waterproofing, tiles, paint and ceiling, plumbing, electrical, doors and windows, fixings) in 13 groups under *Construction Materials*, in the units the local market sells in (cement by the 50 kg bag, reinforcement by the 12 m bar, sand and aggregate by the m³). Each is a stock item that is bought and not sold, so it can be requested for and moved to a house's site store and used there. Added on install and migrate only when missing; an existing item is never changed. No price, valuation rate, opening stock or ledger entry is created. See `docs/CONSTRUCTION-MATERIALS_v0.1.md`.
+
 ## 0.1.80 — 28 Nov 2026
 
 - Use the supplied Somaliland infographic on the Construction portfolio map, with clickable job pins positioned from recorded coordinates.
