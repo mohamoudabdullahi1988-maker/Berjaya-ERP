@@ -2,6 +2,10 @@
 
 ## 0.1.80 — 28 Nov 2026
 
+- Live dashboard "Last six months" shows signed sales and receipts as paired monthly bars on one scale (UX-14); before, each series was scaled to its own largest month, so the two bars of a month could not be compared. The current month is hatched and labelled "to date"; a missing figure has no bar and reads "Unavailable".
+
+## 0.1.80 — 28 Nov 2026
+
 - Use the supplied Somaliland infographic on the Construction portfolio map, with clickable job pins positioned from recorded coordinates.
 
 ## 0.1.79 — 28 Nov 2026

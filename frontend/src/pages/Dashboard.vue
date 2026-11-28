@@ -5,7 +5,7 @@ import { LoadingIndicator } from 'frappe-ui'
 import { ApiError, apiGet } from '../api'
 import CompanyPicker from '../components/CompanyPicker.vue'
 import DashboardChart from '../components/DashboardChart.vue'
-import { numeric } from '../dashboard.js'
+import { numeric, pairedMonths } from '../dashboard.js'
 import StatePanel from '../components/StatePanel.vue'
 import { company } from '../company'
 import { dateText, dateTimeText, isAmount, money, percentText, sitePath, textValue } from '../format'
@@ -71,10 +71,8 @@ const METRICS = [
   ['overdue_balance', 'Overdue balance', 'money'],
 ]
 const metric = (key) => executive.value?.metrics?.[key] ?? null
-const trend = computed(() => {
-  const months = executive.value?.trends?.available ? executive.value.trends.months ?? [] : []
-  return { sales: bars(months, (m) => m.sales_value), received: bars(months, (m) => m.received) }
-})
+// UX-14: signed sales and receipts as paired monthly bars on one scale.
+const trend = computed(() => pairedMonths(executive.value?.trends?.available ? executive.value.trends.months ?? [] : []))
 
 const extraTiles = computed(() => [
   { label: 'Open construction jobs', value: jobs.value?.available ? count(jobs.value.open) : 'Unavailable', note: 'Current open jobs' },
@@ -180,18 +178,26 @@ watch([company, period], load, { immediate: true })
             </template>
           </article>
         </div>
-        <div v-if="trend.sales.length" class="page__card bj-card trend">
+        <div v-if="trend.length" class="page__card bj-card trend">
           <h2>Last six months</h2>
           <p class="bj-muted small">{{ executive.trends.period_label }}</p>
-          <div class="trend__rows">
-            <div v-for="({ item, width }, i) in trend.sales" :key="item.label" class="trend__row">
-              <span class="trend__label">{{ item.label }}</span>
-              <span class="trend__bars">
-                <span class="bar"><i class="bar__fill" :style="{ width: width + '%' }" /><span class="bar__text">Sales {{ amount(item.sales_value) }}</span></span>
-                <span class="bar"><i class="bar__fill bar__fill--alt" :style="{ width: trend.received[i].width + '%' }" /><span class="bar__text">Received {{ amount(item.received) }}</span></span>
+          <ul class="trend__legend" aria-hidden="true">
+            <li><i class="swatch swatch--sales" />Signed sales</li>
+            <li><i class="swatch swatch--received" />Received</li>
+          </ul>
+          <ol class="trend__months" aria-label="Signed sales and receipts per month">
+            <li v-for="m in trend" :key="m.label" class="month" :class="{ 'month--partial': m.partial }">
+              <span class="month__bars" aria-hidden="true">
+                <i class="col col--sales" :style="{ height: m.salesHeight + '%' }" />
+                <i class="col col--received" :style="{ height: m.receivedHeight + '%' }" />
               </span>
-            </div>
-          </div>
+              <span class="month__label">{{ m.label }}<small v-if="m.partial"> to date</small></span>
+              <span class="month__values">
+                <span>Sales {{ amount(m.sales) }}</span>
+                <span>Received {{ amount(m.received) }}</span>
+              </span>
+            </li>
+          </ol>
         </div>
       </section>
 
@@ -374,45 +380,88 @@ watch([company, period], load, { immediate: true })
 .trend {
   margin-top: 16px;
 }
-.trend__rows {
-  display: grid;
-  gap: 10px;
-  margin-top: 8px;
-}
-.trend__row {
-  display: grid;
-  grid-template-columns: 80px 1fr;
-  gap: 12px;
-  align-items: center;
+/* UX-14: paired monthly bars on one scale; the current month (to date) is hatched. */
+.trend__legend {
+  display: flex;
+  gap: 16px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
   font-size: 13px;
+  color: var(--bj-muted);
 }
-.trend__bars {
-  display: grid;
-  gap: 4px;
+.trend__legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
-.bar {
-  position: relative;
-  display: block;
-  height: 22px;
-  background: var(--bj-ground);
-  border-radius: 4px;
-  overflow: hidden;
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
 }
-.bar__fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  background: var(--bj-terracotta-light);
+.swatch--sales,
+.col--sales {
+  background: var(--bj-terracotta);
 }
-.bar__fill--alt {
+.swatch--received,
+.col--received {
   background: var(--bj-charcoal);
-  opacity: 0.25;
 }
-.bar__text {
-  position: relative;
-  padding: 0 8px;
-  line-height: 22px;
+.trend__months {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.month {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12px;
+}
+.month__bars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+  height: 140px;
+  border-bottom: 1px solid var(--bj-line);
+}
+.col {
+  display: block;
+  width: 38%;
+  max-width: 22px;
+  border-radius: 3px 3px 0 0;
+}
+.month--partial .col {
+  opacity: 0.55;
+  background-image: repeating-linear-gradient(45deg, transparent 0 4px, rgba(255, 255, 255, 0.5) 4px 7px);
+}
+.month__label {
+  text-align: center;
+  font-weight: 600;
   color: var(--bj-ink);
-  white-space: nowrap;
+}
+.month__label small {
+  font-weight: 400;
+  color: var(--bj-muted);
+}
+.month__values {
+  display: grid;
+  gap: 2px;
+  text-align: center;
+  color: var(--bj-muted);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  .trend__months {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 16px;
+  }
 }
 </style>
 
