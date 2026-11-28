@@ -233,6 +233,14 @@ test('Executive shows expiry records, lead statuses and group denial reasons', (
   assert.equal(expiring.to.params.name, 'RES-1')
 })
 
+test('Leads by status gives each status its own tone (UX-06)', () => {
+  const realestate = structuredClone(RE)
+  realestate.leads = { available: true, total: 9, status_counts: { Open: 4, Replied: 3, Converted: 2 } }
+  const page = executiveExtras({ construction: { data: LIVE }, realestate: { data: realestate } })
+  const tones = page.widgets.find((w) => w.title === 'Leads by status').segments.map((s) => s.tone)
+  assert.equal(new Set(tones).size, 3)
+})
+
 // ---------------------------------------------------------------- live Finance, Design, Subcontractors, Stock
 const { livePageFor, liveMethod } = await import('../src/showcase/live.js')
 test('live Finance, Design, Subcontractors and Stock read their own sources and say why when empty', () => {

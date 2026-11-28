@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.1.77 — 28 Nov 2026
+
+- Tile and chart colours meet WCAG AA 4.5:1 with their text (UX-06): sky, teal, green, orange, rose and slate darkened slightly in `frontend/src/tokens.css`; `tests/contrast.test.mjs` checks every tile, chip and state pair. "Leads by status" donuts give each status its own colour (`seriesTone`) instead of one blue for all.
 
 - Docs: add `docs/BERJAYA-DASHBOARD-UX-BENCHMARK_v0.2.md`, the dashboard UI/UX benchmark (49.5/100 against Odoo, NetSuite, Dynamics 365 Business Central and Frappe CRM) with work items UX-01 to UX-15 in a server lane and a client lane. Moved from the retired `sidra-erp` repository. No code change.
 

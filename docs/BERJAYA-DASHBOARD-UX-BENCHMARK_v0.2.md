@@ -61,7 +61,7 @@ Status values: `Open`, `In progress`, `In review`, `Done`. Update this table in 
 | UX-03 | 1 | A | Latest contracts sorted by signed date | Open |
 | UX-04 | 1 | A | One attention row per job | Open |
 | UX-05 | 1 | A+B | Remove staging/developer wording from user text | Open |
-| UX-06 | 1 | B | Contrast and colour fixes (tiles, Leads donut) | Open |
+| UX-06 | 1 | B | Contrast and colour fixes (tiles, Leads donut) | In review |
 | UX-07 | 2 | B | `/berjaya` = General Manager role home with figures | Needs decision |
 | UX-08 | 2 | B | One visual style for tiles and charts | Open |
 | UX-09 | 2 | A+B | One period control for the whole page | Open |
