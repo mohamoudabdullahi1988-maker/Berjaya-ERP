@@ -6,20 +6,37 @@ import { useWidth } from './useWidth'
 import { CITIES, OUTLINE, project, tone } from '../charts'
 import { linkTo } from '../link'
 import { COMPACT_PINS, shownItems } from '../compact'
+import somalilandInfographic from '../../assets/somaliland-infographic.png'
+
+const INFOGRAPHIC_WIDTH = 1627
+const INFOGRAPHIC_HEIGHT = 967
 
 const props = defineProps({ widget: { type: Object, required: true } })
 const router = useRouter()
 const { el, width } = useWidth(360)
-const height = computed(() => Math.round(width.value * 0.6))
+const height = computed(() => props.widget.illustrated
+  ? width.value * INFOGRAPHIC_HEIGHT / INFOGRAPHIC_WIDTH
+  : Math.round(width.value * 0.6))
 const outline = computed(() => OUTLINE.map((p) => project(p, width.value, height.value).map((v) => v.toFixed(1)).join(',')).join(' '))
 const cities = computed(() => Object.entries(CITIES).map(([name, ll]) => ({ name, xy: project(ll, width.value, height.value) })))
+
+// Anchor the approximate projection at Hargeisa and scale it to the illustrated cities.
+function projectSite([lat, lon]) {
+  if (!props.widget.illustrated) return project([lon, lat], width.value, height.value)
+  const [hargeisaLon, hargeisaLat] = CITIES.Hargeisa
+  const scale = width.value / INFOGRAPHIC_WIDTH
+  const x = 379 + (lon - hargeisaLon) * 238
+  const y = 503 - (lat - hargeisaLat) * 227
+  return [x * scale, y * scale]
+}
+
 // Jobs at the same point fan out so each pin stays clickable.
 const pins = computed(() => {
   const seen = {}
   return props.widget.pins.map((pin) => {
     const key = pin.point.join(',')
     const i = (seen[key] = (seen[key] ?? -1) + 1)
-    const [x, y] = project([pin.point[1], pin.point[0]], width.value, height.value)
+    const [x, y] = projectSite(pin.point)
     const angle = i * 2.1
     const r = i ? 9 + i * 3 : 0
     return { ...pin, x: x + Math.cos(angle) * r, y: y + Math.sin(angle) * r }
@@ -32,15 +49,18 @@ const listed = computed(() => shownItems(props.widget.pins, props.widget.compact
 </script>
 
 <template>
-  <Card :title="widget.title" note="Schematic map of Somaliland">
+  <Card :title="widget.title" :note="widget.illustrated ? 'Approximate site locations' : 'Schematic map of Somaliland'">
     <div ref="el" class="map">
       <svg :width="width" :height="height" :viewBox="`0 0 ${width} ${height}`" role="img" :aria-label="widget.title">
-        <rect :width="width" :height="height" class="sea" rx="8" />
-        <polygon :points="outline" class="land" />
-        <g v-for="c in cities" :key="c.name" class="city">
-          <circle :cx="c.xy[0]" :cy="c.xy[1]" r="1.8" />
-          <text :x="c.xy[0] + 5" :y="c.xy[1] - 5">{{ c.name }}</text>
-        </g>
+        <image v-if="widget.illustrated" :href="somalilandInfographic" :width="width" :height="height" />
+        <template v-else>
+          <rect :width="width" :height="height" class="sea" rx="8" />
+          <polygon :points="outline" class="land" />
+          <g v-for="c in cities" :key="c.name" class="city">
+            <circle :cx="c.xy[0]" :cy="c.xy[1]" r="1.8" />
+            <text :x="c.xy[0] + 5" :y="c.xy[1] - 5">{{ c.name }}</text>
+          </g>
+        </template>
         <g v-for="pin in pins" :key="pin.label" class="pin" @click="open(pin)">
           <circle :cx="pin.x" :cy="pin.y" r="11" :fill="tone(pin.tone)" opacity="0.22" />
           <circle :cx="pin.x" :cy="pin.y" r="6" :fill="tone(pin.tone)" stroke="#fff" stroke-width="2" />
