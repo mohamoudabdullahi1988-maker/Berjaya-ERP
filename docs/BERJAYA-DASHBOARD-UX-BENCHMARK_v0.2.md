@@ -69,7 +69,7 @@ Status values: `Open`, `In progress`, `In review`, `Done`. Update this table in 
 | UX-11 | 2 | B | Lighter Desk entry on phones | Needs decision |
 | UX-12 | 3 | A+B | Needs attention → My work with owner and actions | Open |
 | UX-13 | 3 | A | Overdue installments: fill or drop empty columns; add days overdue | Open |
-| UX-14 | 3 | B | Sales vs receipts as paired monthly bars | Open |
+| UX-14 | 3 | B | Sales vs receipts as paired monthly bars | In review |
 | UX-15 | 3 | B | Remove nested scroll areas; 44 px touch targets | In review |
 
 ### Phase 1 — trust and wording (land before the Sidra demo)
