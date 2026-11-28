@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.79 — 28 Nov 2026
+
+- Dashboard cards no longer scroll inside the page (UX-15): Executive "Needs attention" and the job-site list under the map show their first rows and a "Show all" button. On phones every dashboard link row and button is at least 44px tall.
+
 ## 0.1.78 — 28 Nov 2026
 
 - Executive shows its snapshot time as "Figures as at 28 Nov 2026, 12:04" instead of an ISO stamp (UX-05, client part). A test keeps the dashboard screens free of staging and developer wording of their own; the wording the server returns is UX-05 lane A.
