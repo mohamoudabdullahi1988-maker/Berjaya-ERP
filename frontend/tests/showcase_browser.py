@@ -250,6 +250,13 @@ def main():
 					tab_path = path if len(tabs) == 1 else f"{path}/{tab}"
 					check_screen(page, width, f"{key}-{tab}", tab_path, errors, tab in live)
 					screens += 1
+			# The supplied illustration loads on the Construction landing route and retains job links.
+			with page.expect_response(lambda response: "somaliland-infographic" in response.url and response.ok):
+				page.goto(BASE + "/build")
+			sites = page.get_by_role("img", name="Job sites")
+			expect(sites.locator("image")).to_be_visible()
+			sites.locator(".pin").filter(has_text="Berbera Townhouses").locator("circle").last.click()
+			expect(page).to_have_url(BASE + "/construction/SCJ-2026-00010")
 			check_screen(page, width, "legacy-sample-query", "/build/cost?source=sample", errors, True)
 			page.goto(BASE + "/sample/jobs")
 			expect(page.get_by_role("heading", name="Berjaya Dashboard")).to_be_visible()

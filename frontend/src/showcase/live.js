@@ -50,7 +50,7 @@ function portfolio(data) {
     widgets: [
       ...(rows.some((r) => r.contract_value_reason) ? [notice('Contract values pending approval', 'Jobs without an approved quotation have no contract value yet. Open the job, create a quotation, record client acceptance and have the General Manager approve it. Job statuses are shown as recorded.')] : []),
       {
-        type: 'map', title: 'Job sites', span: 4,
+        type: 'map', title: 'Job sites', span: 4, illustrated: true,
         pins: rows.filter((r) => r.point).map((r) => ({ label: jobLabel(r), point: r.point, tone: JOB_TONE[r.status], sub: `${r.status}${r.progress !== null ? ` · ${r.progress}%` : ''}`, to: jobLink(r.name) })),
         empty: 'No job has a recorded location yet.',
       },

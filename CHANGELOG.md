@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.80 — 28 Nov 2026
+
+- Use the supplied Somaliland infographic on the Construction portfolio map, with clickable job pins positioned from recorded coordinates.
+
 ## 0.1.79 — 28 Nov 2026
 
 - Dashboard cards no longer scroll inside the page (UX-15): Executive "Needs attention" and the job-site list under the map show their first rows and a "Show all" button. On phones every dashboard link row and button is at least 44px tall.
