@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.78 — 28 Nov 2026
+
+- Executive shows its snapshot time as "Figures as at 28 Nov 2026, 12:04" instead of an ISO stamp (UX-05, client part). A test keeps the dashboard screens free of staging and developer wording of their own; the wording the server returns is UX-05 lane A.
+
 ## 0.1.77 — 28 Nov 2026
 
 - Tile and chart colours meet WCAG AA 4.5:1 with their text (UX-06): sky, teal, green, orange, rose and slate darkened slightly in `frontend/src/tokens.css`; `tests/contrast.test.mjs` checks every tile, chip and state pair. "Leads by status" donuts give each status its own colour (`seriesTone`) instead of one blue for all.
