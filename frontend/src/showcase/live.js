@@ -6,6 +6,10 @@ export const LIVE_METHOD = '/api/method/sidra_realestate.api.construction_live.g
 /** Construction tabs that can show live records. */
 export const LIVE_TABS = { executive: ['overview'], build: ['portfolio', 'schedule', 'cost', 'variations', 'quality'] }
 
+/** Distinct tones for chart segments, in order (UX-06: never one colour for every segment). */
+export const SERIES_TONES = ['sky', 'blue', 'teal', 'amber', 'green', 'purple', 'rose', 'slate']
+export const seriesTone = (i) => SERIES_TONES[i % SERIES_TONES.length]
+
 const num = (value) => (value === null || value === undefined || value === '' ? null : Number(value))
 const sumOf = (rows, key) => {
   const values = rows.map((r) => num(r[key]))
@@ -337,7 +341,7 @@ export function executiveExtras({ construction, realestate }) {
     else {
       kpis.push({ label: 'Leads', value: r.leads.total, kind: 'count', tone: 'purple', to: { name: listRoute('leads') } })
       widgets.push({ type: 'donut', title: 'Leads by status', span: 6, centre: 'leads', kind: 'count',
-        segments: Object.entries(r.leads.status_counts).map(([label, value]) => ({ label, value, tone: 'blue', to: { name: listRoute('leads') } })) })
+        segments: Object.entries(r.leads.status_counts).map(([label, value], i) => ({ label, value, tone: seriesTone(i), to: { name: listRoute('leads') } })) })
     }
     if (!r.contracts.available) missing('Sale contracts', r.contracts.reason)
     else {
@@ -406,7 +410,7 @@ function pipeline(data) {
     const list = { name: listRoute('leads') }
     kpis.push({ label: 'Leads', value: l.total, kind: 'count', tone: 'sky', to: list })
     if (l.total) {
-      widgets.push({ type: 'donut', title: 'Leads by status', span: 6, centre: 'leads', kind: 'count', to: list, segments: Object.entries(l.status_counts).map(([label, value], i) => ({ label, value, tone: ['sky', 'blue', 'teal', 'amber', 'green', 'purple', 'slate'][i % 7], to: list })) })
+      widgets.push({ type: 'donut', title: 'Leads by status', span: 6, centre: 'leads', kind: 'count', to: list, segments: Object.entries(l.status_counts).map(([label, value], i) => ({ label, value, tone: seriesTone(i), to: list })) })
       widgets.push({ type: 'hbars', title: 'Where leads come from', span: 6, kind: 'count', series: [{ name: 'Leads', tone: 'purple' }], rows: Object.entries(l.source_counts).map(([label, value]) => ({ label, values: [value], to: list })) })
     } else widgets.push(notice('Leads', `No leads are recorded for ${data.company} yet.`))
   } else widgets.push(notice('Leads', l.reason))
@@ -639,7 +643,7 @@ function crmOverview(data) {
         segments: Object.entries(l.by_channel).map(([label, value], i) => ({ label, value, tone: label === 'Not recorded' ? 'slate' : CHANNEL_TONE[i % CHANNEL_TONE.length], to: leads })) })
       widgets.push({ type: 'bars', title: 'New leads per month', span: 7, kind: 'count', labels: l.months.map((m) => monthText(m.month)), series: [{ name: 'Leads', values: l.months.map((m) => m.count), tone: 'sky' }] })
       widgets.push({ type: 'donut', title: 'Leads by status', span: 5, centre: 'leads', kind: 'count', to: leads,
-        segments: Object.entries(l.by_status).map(([label, value], i) => ({ label, value, tone: ['sky', 'blue', 'teal', 'amber', 'green', 'purple', 'rose', 'slate'][i % 8], to: leads })) })
+        segments: Object.entries(l.by_status).map(([label, value], i) => ({ label, value, tone: seriesTone(i), to: leads })) })
     } else widgets.push(notice('Leads', `No leads are recorded for ${data.company} yet.`))
   } else widgets.push(notice('Leads', l.reason, 6))
   if (o.available) {
