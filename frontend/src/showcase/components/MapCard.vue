@@ -1,10 +1,11 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import Card from './Card.vue'
 import { useWidth } from './useWidth'
 import { CITIES, OUTLINE, project, tone } from '../charts'
 import { linkTo } from '../link'
+import { COMPACT_PINS, shownItems } from '../compact'
 
 const props = defineProps({ widget: { type: Object, required: true } })
 const router = useRouter()
@@ -25,6 +26,9 @@ const pins = computed(() => {
   })
 })
 const open = (pin) => pin.to && router.push(linkTo(pin.to))
+// UX-15: the record list under the map shows its first rows and a "Show all" button, not a scroll area.
+const expanded = ref(false)
+const listed = computed(() => shownItems(props.widget.pins, props.widget.compact, expanded.value, COMPACT_PINS))
 </script>
 
 <template>
@@ -45,11 +49,14 @@ const open = (pin) => pin.to && router.push(linkTo(pin.to))
       </svg>
     </div>
     <p v-if="!widget.pins.length && widget.empty" class="empty">{{ widget.empty }}</p>
-    <ul class="pins" :class="{ 'pins--compact': widget.compact }" :tabindex="widget.compact ? 0 : undefined" :aria-label="widget.compact ? 'Job site records' : undefined">
-      <li v-for="pin in widget.pins" :key="pin.label">
+    <ul class="pins" aria-label="Job site records">
+      <li v-for="pin in listed" :key="pin.label">
         <RouterLink :to="linkTo(pin.to) ?? ''"><i :style="{ background: tone(pin.tone) }" /><span>{{ pin.label }}</span><small>{{ pin.sub }}</small></RouterLink>
       </li>
     </ul>
+    <button v-if="widget.compact && (listed.length < widget.pins.length || expanded)" type="button" class="more" :aria-expanded="expanded" @click="expanded = !expanded">
+      {{ expanded ? 'Show fewer' : `Show all ${widget.pins.length} sites` }}
+    </button>
   </Card>
 </template>
 
@@ -68,8 +75,8 @@ svg { display: block; }
 .pins i { width: 10px; height: 10px; border-radius: 50%; }
 .pins span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pins small { color: var(--bj-muted); white-space: nowrap; }
+.more { margin-top: 8px; padding: 6px 10px; border: 1px solid var(--bj-line); border-radius: 8px; background: var(--bj-card); color: var(--bj-terracotta); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.more:hover { background: var(--bj-terracotta-tint); }
+@media (max-width: 640px) { .pins a, .more { min-height: 44px; } .more { width: 100%; } }
 </style>
 
-<style scoped>
-.pins--compact { max-height: 150px; overflow-y: auto; overscroll-behavior-y: contain; }
-</style>

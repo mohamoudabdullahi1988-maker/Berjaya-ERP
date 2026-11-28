@@ -63,4 +63,5 @@ tbody tr:hover td { background: var(--bj-terracotta-tint); }
 .progress { display: inline-flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
 .progress__bar { width: 70px; height: 7px; border-radius: 4px; background: var(--bj-ground); overflow: hidden; }
 .progress__bar span { display: block; height: 100%; background: var(--bj-c-teal); }
+@media (max-width: 640px) { .cell-link { display: inline-flex; align-items: center; min-height: 44px; } } /* UX-15 touch targets */
 </style>

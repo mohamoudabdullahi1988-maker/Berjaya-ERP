@@ -276,7 +276,7 @@ export function arrangeExecutiveWidgets(widgets) {
     const index = order.indexOf(widget.title)
     widget.span = index < 0 ? 12 : spans[index]
     if (['Job sites', 'Needs attention'].includes(widget.title)) widget.compact = true
-    if (widget.title === 'Needs attention') widget.note = `${widget.items.length} recorded attention ${widget.items.length === 1 ? 'item' : 'items'} · scroll to review all`
+    if (widget.title === 'Needs attention') widget.note = `${widget.items.length} recorded attention ${widget.items.length === 1 ? 'item' : 'items'}`
     if (widget.title === 'Construction jobs') widget.note = `Showing up to 10 of ${widget.rows.length} jobs. Open the list for all records.`
   }
   widgets.sort((a, b) => {

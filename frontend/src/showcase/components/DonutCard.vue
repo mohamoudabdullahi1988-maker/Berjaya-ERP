@@ -59,4 +59,5 @@ const open = (segment) => segment.to && router.push(linkTo(segment.to))
 .legend__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .legend__row strong { font-weight: 600; font-variant-numeric: tabular-nums; }
 .legend__row small { color: var(--bj-muted); text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) { .legend__row { min-height: 44px; } } /* UX-15 touch targets */
 </style>

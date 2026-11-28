@@ -63,5 +63,5 @@ const funnelShare = (row) => (w.value.funnel && w.value.rows[0].values[0] ? Math
 .marker { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--bj-ink); opacity: 0.55; }
 .row__value { min-width: 56px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .row__value small { font-weight: 400; color: var(--bj-muted); }
-@media (max-width: 640px) { .row { grid-template-columns: minmax(80px, 34%) 1fr auto; } }
+@media (max-width: 640px) { .row { grid-template-columns: minmax(80px, 34%) 1fr auto; min-height: 44px; } }
 </style>
