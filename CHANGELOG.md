@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.82 — 28 Nov 2026
+
+- The top menu item that opens the Berjaya landing page (G36) is named "Home", with a house icon, instead of "Dashboard"; each business line keeps its own "Dashboard" entry.
+
 ## 0.1.81 — 28 Nov 2026
 
 - Live dashboard "Last six months" shows signed sales and receipts as paired monthly bars on one scale (UX-14); before, each series was scaled to its own largest month, so the two bars of a month could not be compared. The current month is hatched and labelled "to date"; a missing figure has no bar and reads "Unavailable".
