@@ -408,3 +408,23 @@ test('Executive live cohorts use complete rows and bounded record cards', async 
   assert.equal(result.find(w => w.title === 'Job sites').pins.length, 25)
   assert.equal(result.find(w => w.title === 'Job sites').compact, true)
 })
+
+// ---------------------------------------------------------------- UX-15 scroll and touch
+test('compact cards show their first rows and "Show all", not a scroll area of their own (UX-15)', async () => {
+  const { shownItems, COMPACT_ITEMS, COMPACT_PINS } = await import('../src/showcase/compact.js')
+  const rows = Array.from({ length: 60 }, (_, i) => i)
+  assert.equal(shownItems(rows, true, false, COMPACT_ITEMS).length, COMPACT_ITEMS)
+  assert.equal(shownItems(rows, true, true, COMPACT_ITEMS).length, 60)
+  assert.equal(shownItems(rows, false, false, COMPACT_PINS).length, 60)
+  assert.deepEqual(shownItems(undefined, true, false, COMPACT_PINS), [])
+
+  const { readFileSync, readdirSync } = await import('node:fs')
+  const dir = new URL('../src/showcase/components/', import.meta.url)
+  for (const file of readdirSync(dir).filter((f) => f.endsWith('.vue'))) {
+    const css = readFileSync(new URL(file, dir), 'utf8')
+    assert.doesNotMatch(css, /overflow-y:\s*(auto|scroll)|overflow:\s*(auto|scroll)/, `${file} scrolls inside the page`)
+  }
+  for (const file of ['ListCard.vue', 'MapCard.vue', 'DonutCard.vue', 'HBarsCard.vue', 'ReportTable.vue']) {
+    assert.match(readFileSync(new URL(file, dir), 'utf8'), /@media \(max-width: 640px\)[^\n]*min-height: 44px/, `${file} has 44px phone targets`)
+  }
+})
