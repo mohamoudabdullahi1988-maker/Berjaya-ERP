@@ -233,6 +233,27 @@ test('Executive shows expiry records, lead statuses and group denial reasons', (
   assert.equal(expiring.to.params.name, 'RES-1')
 })
 
+test('the snapshot time reads as a date and time, not an ISO stamp (UX-05)', () => {
+  const at = (as_of) => executivePage({ ...executiveData, as_of }, MODULES.executive.tabs.overview)
+    .widgets.find((w) => w.title === 'Reporting period').items[0].text
+  assert.match(at('2026-11-28T12:04:22+03:00'), /Figures as at 28 Nov 2026, 12:04\.$/)
+  assert.doesNotMatch(at('2026-11-28T12:04:22+03:00'), /T12|\+03/)
+  assert.match(at(null), /Figures as at an unknown time\.$/)
+})
+
+test('dashboard screens write no staging or developer wording of their own (UX-05)', async () => {
+  const { readFileSync, readdirSync } = await import('node:fs')
+  const src = new URL('../src/', import.meta.url)
+  const files = ['pages/Dashboard.vue', 'pages/Showcase.vue', 'pages/DeliveryDashboard.vue',
+    ...readdirSync(new URL('showcase/', src)).filter((f) => f.endsWith('.js')).map((f) => `showcase/${f}`),
+    ...readdirSync(new URL('showcase/components/', src)).map((f) => `showcase/components/${f}`)]
+  const banned = [/\bfictional\b/i, /\bstaging\b/i, /fully permitted/i, /native Receive Payment/i, /\bnot inferred\b/i, /Snapshot: /]
+  for (const file of files) {
+    const text = readFileSync(new URL(file, src), 'utf8')
+    for (const word of banned) assert.doesNotMatch(text, word, `${file} contains ${word}`)
+  }
+})
+
 test('Leads by status gives each status its own tone (UX-06)', () => {
   const realestate = structuredClone(RE)
   realestate.leads = { available: true, total: 9, status_counts: { Open: 4, Replied: 3, Converted: 2 } }

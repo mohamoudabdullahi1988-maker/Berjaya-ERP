@@ -1,4 +1,5 @@
 // Arrange the live report data returned by the server. An unavailable source keeps its reason.
+import { dateTimeText } from '../format.js'
 import { detailRoute, listRoute } from '../records.js'
 
 export const LIVE_METHOD = '/api/method/sidra_realestate.api.construction_live.get_construction_live'
@@ -250,7 +251,7 @@ export function executivePage(data, pageMeta) {
       : [{ type: 'donut', title: 'Units by status', span: 6, kind: 'count', centre: 'units',
           segments: property.counts.map((row) => ({ label: row.status, value: row.count, tone: UNIT_TONE[row.status] ?? 'blue', to: { name: 'properties' } })) }]
   if (data.dashboard_error) widgets.push(notice('Dashboard summary', data.dashboard_error))
-  widgets.push(notice('Reporting period', `Confirmed contracts are for ${contractPeriod}. Inventory and reservations are current. Snapshot: ${data.as_of || 'unavailable'}.`))
+  widgets.push(notice('Reporting period', `Confirmed contracts are for ${contractPeriod}. Inventory and reservations are current. Figures as at ${data.as_of ? dateTimeText(data.as_of) : 'an unknown time'}.`))
   const kpis = tiles.map(([label, key, route, tone]) => ({ label, value: summary[key] ?? null, kind: 'count', tone,
     to: { name: route === 'reservations' ? listRoute(route) : route } }))
   // The whole business (issue #83): construction and real estate from their own read-only
