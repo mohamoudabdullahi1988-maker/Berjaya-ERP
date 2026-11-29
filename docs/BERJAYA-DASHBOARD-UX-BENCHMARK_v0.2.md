@@ -56,7 +56,7 @@ Status values: `Open`, `In progress`, `In review`, `Done`. Update this table in 
 
 | ID | Phase | Lane | Title | Status |
 | --- | --- | --- | --- | --- |
-| UX-01 | 1 | A | One source per measure across Executive and Live | Open |
+| UX-01 | 1 | A | One source per measure across Executive and Live | In review (Live folded by G46; overdue stages one rule on Executive and Home) |
 | UX-02 | 1 | A | Collection rate obeys the period and hides on zero receipts | In review (label states its window; the rate is unchanged) |
 | UX-03 | 1 | A | Latest contracts sorted by signed date | In review |
 | UX-04 | 1 | A | One attention row per job | In review |

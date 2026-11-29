@@ -17,6 +17,7 @@ from sidra_realestate.services.executive_metrics import (
 	period_window,
 	registration_day,
 	stage_date_exception,
+	stage_overdue,
 )
 
 REPORT = "Sidra Executive Detail"
@@ -403,7 +404,9 @@ def executive_snapshot(company, currency, period, now=None):
 		if stages is None
 		else {
 			"available": True,
-			"value": len(stages),
+			# UX-01: the one overdue rule, as on Executive: unfinished and past planned end. Stages
+			# that finished late stay in Needs attention and the evidence report, not in this count.
+			"value": sum(1 for r in source.stages if stage_overdue(r, source.today)),
 			"basis": "recorded_stage_dates",
 			"detail": "Unfinished stages past their planned end on active or paused jobs.",
 			"drilldown": link("stage_exceptions"),
