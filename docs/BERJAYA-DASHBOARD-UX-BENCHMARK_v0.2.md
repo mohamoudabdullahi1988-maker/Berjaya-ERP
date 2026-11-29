@@ -67,7 +67,7 @@ Status values: `Open`, `In progress`, `In review`, `Done`. Update this table in 
 | UX-09 | 2 | A+B | One period control for the whole page | In review (presets drive every figure; custom keeps 12 months for headline tiles) |
 | UX-10 | 2 | A+B | KPI targets and RAG state | Open |
 | UX-11 | 2 | B | Lighter Desk entry on phones | Needs decision |
-| UX-12 | 3 | A+B | Needs attention → My work with owner and actions | Open |
+| UX-12 | 3 | A+B | Needs attention → My work with owner and actions | In review (owner; Assign, Snooze, Resolve on Home) |
 | UX-13 | 3 | A | Overdue installments: fill or drop empty columns; add days overdue | In review |
 | UX-14 | 3 | B | Sales vs receipts as paired monthly bars | Done (v0.1.81; now on Home) |
 | UX-15 | 3 | B | Remove nested scroll areas; 44 px touch targets | Done (v0.1.79) |
