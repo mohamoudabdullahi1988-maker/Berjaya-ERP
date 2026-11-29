@@ -31,6 +31,10 @@ This is the first Berjaya code path that creates a Payment Entry. It creates **d
 
 **Brokerage (P8):** **commission Sidra pays** to outside brokers or agents on its own sales is recorded as **a sales expense tied to cost of sales**, as Siham answered in the survey (Mohamoud, 29 Nov 2026). This does **not** cover fees Sidra **earns** when it brokers another owner's plot: that stays as the [draft brokerage spec](BROKERAGE_v0.1.md) and G28 describe, still to be approved. Nothing is built for either until the brokerage spec is approved.
 
+## G51 · Sales sees balances through its agreements (29 Nov 2026)
+
+Mohamoud. Sales roles have no read access to ERPNext Sales Invoices or Payment Entries, and none is added. Instead, Berjaya shows Sales the terms, outstanding amounts and allocated receipts of the invoices Finance has linked (G43) to an agreement the user can already open: on the customer answer card and when taking a payment. Sales still cannot open the Sales Invoice list or any other invoice.
+
 ## Language
 
 Somali wording for reminders and messages is deferred (Mohamoud, 29 Nov 2026). Messages are in English for now; the single template place is kept so Somali can be added later.
@@ -50,5 +54,5 @@ Somali wording for reminders and messages is deferred (Mohamoud, 29 Nov 2026). M
 
 | Version | Date | Change |
 | --- | --- | --- |
-| 0.6 | 29 Nov 2026 | G47: Codex retired; Claude Code owns all Berjaya work and may split it across parallel workers. G48: the General Manager confirms agreements, approves receipt corrections and decides brokerage accounting. G49: phone numbers in +252 form. Somali deferred. G50: payment capture approved; brokerage as a sales expense tied to cost of sales |
+| 0.6 | 29 Nov 2026 | G47: Codex retired; Claude Code owns all Berjaya work and may split it across parallel workers. G48: the General Manager confirms agreements, approves receipt corrections and decides brokerage accounting. G49: phone numbers in +252 form. Somali deferred. G50: payment capture approved; brokerage as a sales expense tied to cost of sales. G51: Sales sees balances through its agreements |
 | 0.5 | 25 Nov 2026 | G39 and the Claude Code / Codex work split |

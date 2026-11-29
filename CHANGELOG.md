@@ -5,6 +5,7 @@
 - Record G47 in `docs/DECISIONS-AND-GATES_v0.6.md`: Codex is no longer on the project and Claude Code owns all Berjaya work, split across parallel workers with one branch and PR each. CLAUDE.md, AGENTS.md and README point to it.
 - Record G48 (the General Manager, Eng. Mohamed, confirms signed agreements instead of the Sales Manager, approves receipt corrections and decides brokerage accounting) and G49 (phone numbers stored as +252…). Somali wording deferred.
 - Record G50: Mohamoud approved the payment capture spec, now `docs/PAYMENT-CAPTURE_v0.2.md` (Sales reports, Finance prepares a draft ERPNext Payment Entry and submits it in ERPNext, standard print format for receipts, the General Manager alone cancels linked entries, one business day before a waiting notice needs attention). Commission Sidra pays to brokers on its own sales is recorded as a sales expense tied to cost of sales; fees Sidra earns as a broker are not covered.
+- Record G51: Sales sees the terms, balances and receipts of invoices linked to agreements it can open, without read access to Sales Invoice or Payment Entry.
 - Draft `docs/PAYMENT-CAPTURE_v0.2.md` for approval: Sales reports a payment notice, Finance confirms it by linking its own ERPNext Payment Entry, Sales sends the receipt. Nothing is built until approved; Berjaya posts nothing.
 
 ## 0.1.91 — 29 Nov 2026
