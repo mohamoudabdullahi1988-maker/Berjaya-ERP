@@ -10,6 +10,23 @@ Claude Code may run several Claude workers in parallel. Each works on its own `f
 
 Mohamoud / Sidra management still own business decisions and final approval. No business rule, posting gate or approval limit changes with this decision.
 
+## G48 · The General Manager confirms signed agreements (29 Nov 2026)
+
+Mohamoud, answering the staff survey (Salman Q5) and payment spec question P9. **Eng. Mohamed is the General Manager** and he confirms the signed agreements Sales prepares. The confirmation that decision D7 (issue #13) gave to the **Sidra Sales Manager** role moves to the **Sidra General Manager** role. This covers generated, registered External and imported contracts. Sales still prepares the contract. The validation gates, the `terms_approved_by` / `terms_approved_on` record and the frozen terms snapshot are unchanged. The title transfer's second Sales Manager check (SAL-18 / G12) is unchanged.
+
+The General Manager also:
+
+- **approves receipt corrections and reversals** (payment spec P4). No amount limits were given, so every correction goes to the General Manager;
+- **decides how brokerage payments are accounted for** (payment spec P8). The rule itself is still to be supplied; nothing is built for it until then.
+
+## G49 · Phone numbers in international form (29 Nov 2026)
+
+Mohamoud. Somaliland phone numbers are stored as **+252…**, in existing records (one-time patch) and when records are saved. A local mobile number such as `063…` becomes `+25263…`. A number that does not fit the rule (another country, a landline, too short or long) is left unchanged and listed for review; it is never guessed. This lets the WhatsApp and Call buttons work. Details: `docs/PHONE-NUMBERS_v0.1.md`.
+
+## Language
+
+Somali wording for reminders and messages is deferred (Mohamoud, 29 Nov 2026). Messages are in English for now; the single template place is kept so Somali can be added later.
+
 ## Work split
 
 | Owner | Branch | Scope |
@@ -17,11 +34,12 @@ Mohamoud / Sidra management still own business decisions and final approval. No 
 | Claude Code | `feature/construction-pilot-projects` | Unchanged from v0.5 ([issue #15](https://github.com/mohamoudabdullahi1988-maker/Berjaya-ERP/issues/15)): populate the guarded test-site pilot and adopt fictional Construction jobs. |
 | Claude Code | `feature/berjaya-live-workspaces` | Former Codex scope from v0.5: Berjaya Vue workspaces, workflow window, shared Desk entry and the fictional Investment presentation. |
 | Claude Code | `feature/berjaya-customer-card`, `feature/berjaya-due-today`, `feature/berjaya-today` | First usability batch from the staff survey (21 Nov 2026), read-only: customer answer card with WhatsApp share, Due today list with WhatsApp click-to-chat, and a Today page per role. The plot or house number is shown beside the contract or job number. |
+| Claude Code | `feature/sales-g48-gm-confirms`, `feature/crm-phone-international` | G48 confirmation role and G49 phone numbers. |
 | Claude Code | `feature/docs-work-split-v0.6` | Draft [payment capture and Finance confirmation spec](PAYMENT-CAPTURE_v0.1.md) for approval. Nothing in it is built until Mohamoud approves it (CLAUDE.md rules 1–3). |
 
 ## Revision history
 
 | Version | Date | Change |
 | --- | --- | --- |
-| 0.6 | 29 Nov 2026 | G47: Codex retired; Claude Code owns all Berjaya work and may split it across parallel workers |
+| 0.6 | 29 Nov 2026 | G47: Codex retired; Claude Code owns all Berjaya work and may split it across parallel workers. G48: the General Manager confirms agreements, approves receipt corrections and decides brokerage accounting. G49: phone numbers in +252 form. Somali deferred |
 | 0.5 | 25 Nov 2026 | G39 and the Claude Code / Codex work split |

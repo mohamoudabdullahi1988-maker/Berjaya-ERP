@@ -3,6 +3,7 @@
 ## Docs — 29 Nov 2026
 
 - Record G47 in `docs/DECISIONS-AND-GATES_v0.6.md`: Codex is no longer on the project and Claude Code owns all Berjaya work, split across parallel workers with one branch and PR each. CLAUDE.md, AGENTS.md and README point to it.
+- Record G48 (the General Manager, Eng. Mohamed, confirms signed agreements instead of the Sales Manager, approves receipt corrections and decides brokerage accounting) and G49 (phone numbers stored as +252…). Somali wording deferred.
 - Draft `docs/PAYMENT-CAPTURE_v0.1.md` for approval: Sales reports a payment notice, Finance confirms it by linking its own ERPNext Payment Entry, Sales sends the receipt. Nothing is built until approved; Berjaya posts nothing.
 
 ## 0.1.91 — 29 Nov 2026
