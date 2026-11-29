@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.88 — 29 Nov 2026
+
+- Plain wording for the notes under the management figures (UX-05, server part): no more "fictional", "staging", "fully permitted" or "native Receive Payment Entries"; short business notes keep the caveats ("Agreed value, not revenue"), with dates written as "1 Nov – 29 Nov 2026".
+- Executive and Home count overdue construction stages the same way (UX-01): unfinished and past the planned end, on active jobs only. Stages that finished late stay in Needs attention.
+
 ## 0.1.87 — 29 Nov 2026
 
 - Server-side dashboard fixes from the UX benchmark (lane A, now Claude Code's): sale contracts are listed by newest signing, drafts after, instead of last modified (UX-03); "Needs attention" shows one item per construction job with its number of late stages and oldest date, and Home shows the server's total rather than the ten items it receives (UX-04); the Finance collection-rate tile says it covers every invoice due to date (UX-02, rate unchanged); Overdue installments adds Days overdue and hides Agreement and Term when no row has them (UX-13).
