@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.87 — 29 Nov 2026
+
+- Server-side dashboard fixes from the UX benchmark (lane A, now Claude Code's): sale contracts are listed by newest signing, drafts after, instead of last modified (UX-03); "Needs attention" shows one item per construction job with its number of late stages and oldest date, and Home shows the server's total rather than the ten items it receives (UX-04); the Finance collection-rate tile says it covers every invoice due to date (UX-02, rate unchanged); Overdue installments adds Days overdue and hides Agreement and Term when no row has them (UX-13).
+
 ## 0.1.86 — 29 Nov 2026
 
 - Fold the Live dashboard into Executive (decision G46, UX-07): "Live dashboard" leaves the Executive menu and `/berjaya/dashboard` opens Executive; Home carries the headline figures and what needs attention, and its "See all" opens Executive. The old page is removed; the dashboard server method is unchanged.

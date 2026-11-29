@@ -41,12 +41,12 @@ Decision recorded 28 Nov 2026 (Mohamoud): **General Manager is the first role ho
 
 ## 3. Ownership (parallel-safe)
 
-The v0.5 work split gives Codex the Berjaya dashboard, report queries and transaction shortcuts. On 28 Nov 2026 Mohamoud asked for this list to be worked by both Claude Code and Codex, so it is split into two lanes that touch different files. If Mohamoud reassigns, change this table.
+The v0.5 work split gives Codex the Berjaya dashboard, report queries and transaction shortcuts. On 28 Nov 2026 Mohamoud asked for this list to be worked by both Claude Code and Codex, so it is split into two lanes that touch different files. If Mohamoud reassigns, change this table. **29 Nov 2026: Codex is no longer on the project; Mohamoud asked Claude Code to take lane A too.**
 
 | Lane | Owner | Files |
 | --- | --- | --- |
-| A — dashboard data (server) | Codex | `sidra_realestate/api/staff_dashboard.py`, `executive_dashboard.py`, `construction_live.py`, `realestate_live.py`, `finance_live.py`, `crm_live.py`, `live_period.py` and their tests |
-| B — dashboard UI (client) | Claude Code | `frontend/src/pages/DeliveryDashboard.vue`, `frontend/src/pages/Dashboard.vue`, `frontend/src/showcase/**`, `frontend/src/router.js`, `frontend/src/tokens.css`, `frontend/src/components/**`, `frontend/tests/**` |
+| A — dashboard data (server) | Claude Code (was Codex, until 29 Nov 2026) | `sidra_realestate/api/staff_dashboard.py`, `executive_dashboard.py`, `construction_live.py`, `realestate_live.py`, `finance_live.py`, `crm_live.py`, `live_period.py` and their tests |
+| B — dashboard UI (client) | Claude Code | `frontend/src/pages/DeliveryDashboard.vue`, `frontend/src/showcase/**`, `frontend/src/router.js`, `frontend/src/tokens.css`, `frontend/src/components/**`, `frontend/tests/**` |
 
 A lane that needs a change in the other lane's files opens an issue and links it; it does not edit them.
 
@@ -57,20 +57,20 @@ Status values: `Open`, `In progress`, `In review`, `Done`. Update this table in 
 | ID | Phase | Lane | Title | Status |
 | --- | --- | --- | --- | --- |
 | UX-01 | 1 | A | One source per measure across Executive and Live | Open |
-| UX-02 | 1 | A | Collection rate obeys the period and hides on zero receipts | Open |
-| UX-03 | 1 | A | Latest contracts sorted by signed date | Open |
-| UX-04 | 1 | A | One attention row per job | Open |
-| UX-05 | 1 | A+B | Remove staging/developer wording from user text | In progress (B in review, A open) |
-| UX-06 | 1 | B | Contrast and colour fixes (tiles, Leads donut) | In review |
-| UX-07 | 2 | B | `/berjaya` = General Manager role home with figures | In review (G46: Home figures done; Live folded into Executive) |
-| UX-08 | 2 | B | One visual style for tiles and charts | In review (tiles; charts keep the palette) |
+| UX-02 | 1 | A | Collection rate obeys the period and hides on zero receipts | In review (label states its window; the rate is unchanged) |
+| UX-03 | 1 | A | Latest contracts sorted by signed date | In review |
+| UX-04 | 1 | A | One attention row per job | In review |
+| UX-05 | 1 | A+B | Remove staging/developer wording from user text | In progress (B done v0.1.78; A open) |
+| UX-06 | 1 | B | Contrast and colour fixes (tiles, Leads donut) | Done (v0.1.77) |
+| UX-07 | 2 | B | `/berjaya` = General Manager role home with figures | Done (v0.1.84, v0.1.86; G46) |
+| UX-08 | 2 | B | One visual style for tiles and charts | Tiles done (v0.1.85); charts open |
 | UX-09 | 2 | A+B | One period control for the whole page | Open |
 | UX-10 | 2 | A+B | KPI targets and RAG state | Open |
 | UX-11 | 2 | B | Lighter Desk entry on phones | Needs decision |
 | UX-12 | 3 | A+B | Needs attention → My work with owner and actions | Open |
-| UX-13 | 3 | A | Overdue installments: fill or drop empty columns; add days overdue | Open |
-| UX-14 | 3 | B | Sales vs receipts as paired monthly bars | In review |
-| UX-15 | 3 | B | Remove nested scroll areas; 44 px touch targets | In review |
+| UX-13 | 3 | A | Overdue installments: fill or drop empty columns; add days overdue | In review |
+| UX-14 | 3 | B | Sales vs receipts as paired monthly bars | Done (v0.1.81; now on Home) |
+| UX-15 | 3 | B | Remove nested scroll areas; 44 px touch targets | Done (v0.1.79) |
 
 ### Phase 1 — trust and wording (land before the Sidra demo)
 
