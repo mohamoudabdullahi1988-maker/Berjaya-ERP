@@ -21,6 +21,11 @@ const route = useRoute()
 const view = computed(() => route.query.view)
 const report = computed(() => reports.find(({ key }) => key === view.value))
 const isLookup = computed(() => ['statement', 'payment'].includes(view.value))
+// UX-13: an overdue column that is empty on every loaded row is left out.
+const overdueColumns = computed(() => ({
+  agreement: (result.value?.rows ?? []).some((row) => row.agreement),
+  term: (result.value?.rows ?? []).some((row) => row.term),
+}))
 const lookup = ref('')
 const matches = ref(null)
 const result = ref(null)
@@ -187,14 +192,17 @@ watch(() => [route.query.contract, route.query.agreement_type], () => {
           <p v-if="result" class="bj-muted">As of {{ dateText(result.as_of) }}</p>
           <div v-if="result?.rows.length" class="bj-table-wrap">
             <table class="bj-table">
-              <thead><tr><th scope="col">Invoice</th><th scope="col">Agreement</th><th scope="col">Customer</th><th scope="col">Term</th><th scope="col">Due date</th><th scope="col" class="bj-right">Outstanding</th></tr></thead>
+              <!-- UX-13: Agreement and Term show only when a row has one; days overdue first. -->
+              <thead><tr><th scope="col">Invoice</th><th v-if="overdueColumns.agreement" scope="col">Agreement</th><th scope="col">Customer</th><th v-if="overdueColumns.term" scope="col">Term</th><th scope="col">Due date</th><th scope="col" class="bj-right">Days overdue</th><th scope="col" class="bj-right">Outstanding</th></tr></thead>
               <tbody><tr v-for="(row, index) in result.rows" :key="index">
                 <td><a class="bj-link" :href="deskLink('Sales Invoice', row.invoice)">{{ row.invoice }}</a></td>
-                <td>
+                <td v-if="overdueColumns.agreement">
                   <RouterLink v-if="row.agreement" class="bj-link" :to="{ name: 'delivery', query: { view: 'statement', contract: row.agreement.name, agreement_type: row.agreement.type } }">{{ row.agreement.name }}</RouterLink>
                   <span v-else>—</span>
                 </td>
-                <td>{{ row.customer }}</td><td>{{ row.term || '—' }}</td><td>{{ dateText(row.due_date) }}</td><td class="bj-right">{{ money(row.outstanding, result.currency) }}</td>
+                <td>{{ row.customer }}</td><td v-if="overdueColumns.term">{{ row.term || '—' }}</td><td>{{ dateText(row.due_date) }}</td>
+                <td class="bj-right">{{ Number.isInteger(row.days_overdue) ? row.days_overdue : '—' }}</td>
+                <td class="bj-right">{{ money(row.outstanding, result.currency) }}</td>
               </tr></tbody>
             </table>
           </div>
