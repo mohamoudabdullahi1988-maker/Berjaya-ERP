@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.83 — 29 Nov 2026
+
+- The Berjaya menu no longer repeats a "Dashboard" sub-item under Executive, Construction, Real Estate, CRM and Finance: each line's own menu item already opens that page. Design & Engineering and Brokerage stay.
+
 ## 0.1.82 — 28 Nov 2026
 
 - The top menu item that opens the Berjaya landing page (G36) is named "Home", with a house icon, instead of "Dashboard"; each business line keeps its own "Dashboard" entry.
