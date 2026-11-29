@@ -70,3 +70,9 @@ test('the six-month trend comes from the server months, on one scale', () => {
   assert.equal(months[0].receivedHeight, 25)
   assert.deepEqual(trend({ executive: { ...executive, trends: { available: false } } }), [])
 })
+
+test('the attention total is the server total, not the ten items it sends', () => {
+  const items = Array.from({ length: 10 }, (_, i) => ({ id: `j${i}`, title: 'Review', due_date: `2026-10-${10 + i}` }))
+  assert.equal(attention({ executive: { available: true, decisions: { available: true, total: 25, items } } }).total, 25)
+  assert.equal(attention({ executive: { available: true, decisions: { available: true, total: null, items } } }).total, 10)
+})

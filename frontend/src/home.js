@@ -54,7 +54,9 @@ export function attention(data, limit = 5) {
   const decisions = data?.executive?.available ? data.executive.decisions : null
   if (!decisions?.available) return { available: false, total: 0, items: [] }
   const items = [...(decisions.items ?? [])].sort((a, b) => String(a.due_date ?? '9').localeCompare(String(b.due_date ?? '9')))
-  return { available: true, total: items.length, items: items.slice(0, limit) }
+  // The server sends at most 10 items and its own total (null when a source is unreadable).
+  const total = Number.isInteger(decisions.total) ? decisions.total : items.length
+  return { available: true, total, items: items.slice(0, limit) }
 }
 
 /** Exposure counts worth flagging: available and above zero. */

@@ -149,6 +149,7 @@ def overdue_installments(company, start=0):
 			"customer": row.get("party"),
 			"term": row.get("payment_term"),
 			"due_date": row["due_date"],
+			"days_overdue": (today - getdate(row["due_date"])).days,  # UX-13
 			"outstanding": money(row["outstanding"]),
 		}
 		for row in data.get("result") or []

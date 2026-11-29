@@ -22,6 +22,7 @@ from frappe.utils import get_system_timezone, getdate
 
 from sidra_realestate.api.executive_dashboard import ACTIVE_JOBS  # same scope as stage exceptions
 from sidra_realestate.api.location_geometry import extract_point, legacy_point
+from sidra_realestate.services.contract_order import signed_first
 from sidra_realestate.services.executive_metrics import (
 	decimal_amount,
 	period_window,
@@ -401,9 +402,11 @@ def _contracts(company):
 			"currency",
 			"signed_on",
 		],
-		order_by="modified desc",
+		# UX-03: newest signing first (drafts after), not last modified. The limit keeps the newest.
+		order_by="docstatus desc, signed_on desc, name desc",
 		limit_page_length=LIST_LIMIT,
 	)
+	rows = signed_first(rows)
 	units = {}
 	if rows:
 		for u in frappe.get_all(

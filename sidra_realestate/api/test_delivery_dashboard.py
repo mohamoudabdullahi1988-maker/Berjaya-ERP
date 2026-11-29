@@ -89,6 +89,7 @@ class TestDeliveryDashboard(IntegrationTestCase):
 				"Accounts Receivable", {"company": COMPANY, "report_date": str(today)}, payment_terms=True
 			)
 			self.assertEqual([row["outstanding"] for row in report["rows"]], ["75.00"])
+			self.assertEqual(report["rows"][0]["days_overdue"], 1)  # UX-13
 
 		with as_user(SALES_USER), self.assertRaises(frappe.PermissionError):
 			overdue_installments(COMPANY)

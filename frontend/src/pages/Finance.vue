@@ -138,8 +138,10 @@ watch(company, reloadAll, { immediate: true })
             </p>
           </article>
           <article class="bj-card">
-            <h2>Collected of amounts due</h2>
+            <h2>Collected of all amounts due to date</h2>
             <p class="bj-figure" :class="{ 'bj-unavailable': !figures || figures.collection_rate == null }">{{ figures ? percentText(figures.collection_rate) : 'Unavailable' }}</p>
+            <!-- UX-02: the rate covers every invoice due up to today, not only the period above. -->
+            <p v-if="figures && figures.collection_rate != null" class="bj-muted">Every invoice due up to today, not only {{ periodLabel }}.</p>
           </article>
         </div>
 
