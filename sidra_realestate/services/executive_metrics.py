@@ -8,7 +8,6 @@ from datetime import date, datetime, time, timedelta
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from zoneinfo import ZoneInfo
 
-
 # Whole-month windows, the same as the workspace period picker's presets (UX-09, 29 Nov 2026):
 # the month count includes the current month, which runs to today.
 MONTH_WINDOWS = {"this_month": 1, "last_3_months": 3, "last_12_months": 12}
