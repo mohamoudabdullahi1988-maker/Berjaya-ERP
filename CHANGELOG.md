@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.85 — 29 Nov 2026
+
+- One tile style across the workspaces (UX-08): Executive, Construction, Real Estate, CRM and Finance tiles are white cards with dark figures and the terracotta brand edge, as on Home, instead of eight bright fills. Colour now only warns: overdue and failed figures above zero show red, defects and drafts awaiting approval amber; at zero they stay plain.
+
 ## 0.1.84 — 29 Nov 2026
 
 - Home is live (UX-07, first part): a greeting and "figures as at" line, the six management figures (signed sales, cash collected, overdue balance, due in 30 days, units available, overdue milestones) or, for other staff, the summary counts their role reads; "Needs attention" with the oldest items first and non-zero exposure flags; and the six-month sales and receipts chart. All figures come from `staff_dashboard.get_dashboard`; a withheld figure shows "Unavailable", never zero. The heading reads "Home". The reports and shortcuts stay below, and the live part hides while a report is open.

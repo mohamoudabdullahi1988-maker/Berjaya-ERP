@@ -44,7 +44,7 @@ function portfolio(data) {
       { label: 'Active', value: rows.filter((r) => ACTIVE.has(r.status)).length, kind: 'count', tone: 'blue', to: list },
       { label: 'Current contract value', value: sumOf(rows, 'current_contract_value'), kind: 'money', tone: 'sky', to: list },
       { label: 'Approved variations', value: sumOf(rows.filter((r) => r.approved_variations !== null), 'approved_variations'), kind: 'money', tone: 'purple', to: list },
-      { label: 'Overdue stages', value: rows.reduce((a, r) => a + r.stages_overdue, 0), kind: 'count', tone: 'rose', to: list },
+      { label: 'Overdue stages', value: rows.reduce((a, r) => a + r.stages_overdue, 0), kind: 'count', tone: 'rose', status: 'alert', to: list },
       { label: 'Average progress', value: withProgress.length ? Math.round(withProgress.reduce((a, r) => a + r.progress, 0) / withProgress.length) : null, kind: 'pct', tone: 'green', to: list },
     ],
     widgets: [
@@ -93,7 +93,7 @@ function variations(data) {
     kpis: [
       { label: 'Variation orders', value: rows.length, kind: 'count', tone: 'purple', to: list },
       { label: 'Approved value', value: sumOf(rows.filter((r) => r.status === 'Approved'), 'amount'), kind: 'money', tone: 'green', to: list },
-      { label: 'Awaiting approval (drafts)', value: sumOf(rows.filter((r) => r.status === 'Draft'), 'amount'), kind: 'money', tone: 'amber', to: list },
+      { label: 'Awaiting approval (drafts)', value: sumOf(rows.filter((r) => r.status === 'Draft'), 'amount'), kind: 'money', tone: 'amber', status: 'warn', to: list },
       { label: 'Cancelled', value: rows.filter((r) => r.status === 'Cancelled').length, kind: 'count', tone: 'slate', to: list },
     ],
     widgets: [
@@ -121,8 +121,8 @@ function quality(data) {
     kpis: [
       { label: 'Inspection reports', value: rows.length, kind: 'count', tone: 'blue', to: list },
       { label: 'Pass', value: rows.filter((r) => r.result === 'Pass').length, kind: 'count', tone: 'green', to: list },
-      { label: 'Pass with defects', value: rows.filter((r) => r.result === 'Pass with defects').length, kind: 'count', tone: 'amber', to: list },
-      { label: 'Fail', value: rows.filter((r) => r.result === 'Fail').length, kind: 'count', tone: 'rose', to: list },
+      { label: 'Pass with defects', value: rows.filter((r) => r.result === 'Pass with defects').length, kind: 'count', tone: 'amber', status: 'warn', to: list },
+      { label: 'Fail', value: rows.filter((r) => r.result === 'Fail').length, kind: 'count', tone: 'rose', status: 'alert', to: list },
     ],
     widgets: [
       { type: 'donut', title: 'Results', span: 4, centre: 'reports', kind: 'count', to: list, segments: countSegments(rows, 'result', RESULT_TONE, list) },
@@ -175,7 +175,7 @@ function schedule(data) {
       { label: 'Stages', value: stages.length, kind: 'count', tone: 'blue', to: list },
       { label: 'Completed', value: counts.Completed ?? 0, kind: 'count', tone: 'green', to: list },
       { label: 'In progress', value: stages.filter((st) => st.status === 'In Progress').length, kind: 'count', tone: 'sky', to: list },
-      { label: 'Overdue', value: overdue.length, kind: 'count', tone: 'rose', to: list },
+      { label: 'Overdue', value: overdue.length, kind: 'count', tone: 'rose', status: 'alert', to: list },
       { label: 'Certified', value: stages.filter((st) => st.certified).length, kind: 'count', tone: 'purple', to: list },
     ],
     widgets,
@@ -298,7 +298,7 @@ export function executiveExtras({ construction, realestate }) {
     else {
       const jobs = c.jobs.rows
       kpis.push({ label: 'Active construction jobs', value: c.jobs.summary?.active_jobs ?? null, kind: 'count', tone: 'sky', to: { name: 'construction' } })
-      kpis.push({ label: 'Overdue construction stages', value: c.jobs.summary?.overdue_stages ?? null, kind: 'count', tone: 'rose', to: { name: 'construction-hub', params: { tab: 'schedule' } } })
+      kpis.push({ label: 'Overdue construction stages', value: c.jobs.summary?.overdue_stages ?? null, kind: 'count', tone: 'rose', status: 'alert', to: { name: 'construction-hub', params: { tab: 'schedule' } } })
       widgets.push({ type: 'map', title: 'Job sites', span: 6, empty: 'No job has a recorded location yet.',
         pins: jobs.filter((r) => r.point).map((r) => ({ label: jobLabel(r), point: r.point, tone: JOB_TONE[r.status], sub: r.status, to: jobLink(r.name) })) })
       widgets.push({ type: 'table', title: 'Construction jobs', span: 12,
@@ -537,7 +537,7 @@ function designInspection(data) {
   const widgets = []
   if (ir.available) {
     const list = { name: listRoute('inspections') }
-    kpis.push({ label: 'Inspection reports', value: ir.rows.length, kind: 'count', tone: 'blue', to: list }, { label: 'Failed', value: ir.rows.filter((r) => r.result === 'Fail').length, kind: 'count', tone: 'rose', to: list })
+    kpis.push({ label: 'Inspection reports', value: ir.rows.length, kind: 'count', tone: 'blue', to: list }, { label: 'Failed', value: ir.rows.filter((r) => r.result === 'Fail').length, kind: 'count', tone: 'rose', status: 'alert', to: list })
     widgets.push(ir.rows.length ? { type: 'donut', title: 'Report results', span: 4, centre: 'reports', kind: 'count', to: list, segments: countSegments(ir.rows, 'result', RESULT_TONE, list) } : notice('Inspection reports', 'No inspection reports are recorded yet.', 4))
   } else widgets.push(notice('Inspection reports', ir.reason, 4))
   widgets.push(jobs.length
