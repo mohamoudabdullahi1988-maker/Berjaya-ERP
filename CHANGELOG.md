@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.86 — 29 Nov 2026
+
+- Fold the Live dashboard into Executive (decision G46, UX-07): "Live dashboard" leaves the Executive menu and `/berjaya/dashboard` opens Executive; Home carries the headline figures and what needs attention, and its "See all" opens Executive. The old page is removed; the dashboard server method is unchanged.
+
 ## 0.1.85 — 29 Nov 2026
 
 - One tile style across the workspaces (UX-08): Executive, Construction, Real Estate, CRM and Finance tiles are white cards with dark figures and the terracotta brand edge, as on Home, instead of eight bright fills. Colour now only warns: overdue and failed figures above zero show red, defects and drafts awaiting approval amber; at zero they stay plain.

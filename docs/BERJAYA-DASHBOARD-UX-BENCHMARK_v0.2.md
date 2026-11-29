@@ -62,7 +62,7 @@ Status values: `Open`, `In progress`, `In review`, `Done`. Update this table in 
 | UX-04 | 1 | A | One attention row per job | Open |
 | UX-05 | 1 | A+B | Remove staging/developer wording from user text | In progress (B in review, A open) |
 | UX-06 | 1 | B | Contrast and colour fixes (tiles, Leads donut) | In review |
-| UX-07 | 2 | B | `/berjaya` = General Manager role home with figures | In progress (Home figures in review; folding Live into Executive needs decision) |
+| UX-07 | 2 | B | `/berjaya` = General Manager role home with figures | In review (G46: Home figures done; Live folded into Executive) |
 | UX-08 | 2 | B | One visual style for tiles and charts | In review (tiles; charts keep the palette) |
 | UX-09 | 2 | A+B | One period control for the whole page | Open |
 | UX-10 | 2 | A+B | KPI targets and RAG state | Open |
