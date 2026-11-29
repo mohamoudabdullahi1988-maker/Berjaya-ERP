@@ -6,6 +6,7 @@ import { apiGet } from '../api'
 import { boot, canOpen, canRead } from '../boot'
 import AgreementAccounting from '../components/AgreementAccounting.vue'
 import CompanyPicker from '../components/CompanyPicker.vue'
+import HomeOverview from '../components/HomeOverview.vue'
 import NativeReports from '../components/NativeReports.vue'
 import { company } from '../company'
 import { dateText, deskLink, money } from '../format'
@@ -96,12 +97,15 @@ watch(() => [route.query.contract, route.query.agreement_type], () => {
 <template>
   <section class="page">
     <header class="bj-head">
-      <h1 class="page__title">Berjaya Dashboard</h1>
+      <h1 class="page__title">Home</h1>
       <div class="bj-toolbar">
         <CompanyPicker />
         <a v-if="boot.can_open_projects" class="bj-btn" href="/desk/project">Construction projects</a>
       </div>
     </header>
+
+    <!-- Live figures first; hidden while a report below is open so the report stays in view. -->
+    <HomeOverview v-if="!view" />
 
     <h2 class="section-title">Reports</h2>
     <div class="delivery-grid">
