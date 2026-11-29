@@ -2,7 +2,7 @@
 
 ## 0.1.93 — 29 Nov 2026
 
-- **Customer answer card** at the top of the Customer page (staff survey, 21 Nov 2026): every agreement the user can read, as "Plot · contract or job · type · status", with agreed value, remaining balance and last receipt from Finance-verified invoice links (G43), next payment and payments scheduled before today, and house progress with the latest certified stage. Missing figures show a short reason, never zero. **Send on WhatsApp** opens a ready-written message with only the figures that exist, for staff to send by hand; numbers are used only when stored in international form. New `api/customer_card.py`; design note `docs/CUSTOMER-CARD_v0.1.md`.
+- **Customer answer card** at the top of the Customer page (staff survey, 21 Nov 2026): every agreement the user can read, as "Plot · contract or job · type · status", with agreed value, remaining balance and last receipt from Finance-verified invoice links (G43), next payment and payments scheduled before today, and house progress with the latest certified stage. Missing figures show a short reason, never zero. **Send on WhatsApp** opens a ready-written message with only the figures that exist, for staff to send by hand; numbers are used only when stored in international form. Sales sees balances through agreements it can read, without Sales Invoice read (decision G51). New `api/customer_card.py`; design note `docs/CUSTOMER-CARD_v0.1.md`.
 
 ## 0.1.91 — 29 Nov 2026
 

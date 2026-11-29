@@ -7,7 +7,7 @@ import frappe
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, getdate, today
 
-from sidra_realestate.api.customer_card import NO_INVOICES, NOT_LINKED, get_customer_card
+from sidra_realestate.api.customer_card import NOT_LINKED, get_customer_card
 from sidra_realestate.sidra_construction.doctype.sidra_construction_job.sidra_construction_job import (
 	certify_stage,
 )
@@ -92,7 +92,8 @@ class TestCustomerCard(IntegrationTestCase):
 		with as_user(SALES_USER):
 			row = self.card_row(get_customer_card(customer), contract.name)
 		self.assertIsNone(row["balance"])  # unknown is never zero
-		self.assertIn(row["balance_reason"], (NOT_LINKED, NO_INVOICES))
+		# G51: Sales reads the agreement's own links even without Sales Invoice read.
+		self.assertEqual(row["balance_reason"], NOT_LINKED)
 
 	def test_balance_and_last_receipt_come_from_the_account_statement(self):
 		customer = self.buyer()

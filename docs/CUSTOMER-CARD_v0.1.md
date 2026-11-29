@@ -104,3 +104,7 @@ API: `sidra_realestate.api.customer_card.get_customer_card(customer)` (GET, read
   construction stage progress and latest certificate, primary contact number.
 - `frontend/tests/customer-card.test.mjs` (node): title, number normalising, message text with
   and without figures, link encoding, and unchanged `contactLinks` behaviour.
+
+## Sales access to balances (decision G51, 29 Nov 2026)
+
+Balance and last receipt are read through the agreement: once the user can read the contract or job, its own Finance-verified invoice links and the receipts allocated to them are read for it (`account_statement(doc, through_agreement=True)`). Sales sees its customers' balances without read access to Sales Invoice or Payment Entry. The dashboard's statement panel keeps reading with the user's own permissions.

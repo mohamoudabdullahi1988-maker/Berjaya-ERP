@@ -215,7 +215,8 @@ def _accounting(doc, eligible, ineligible_reason):
 			"last_receipt": None,
 			"last_receipt_reason": ineligible_reason,
 		}
-	statement = account_statement(doc)
+	# G51: `doc` passed the user's read check above, so its own verified links are read for it.
+	statement = account_statement(doc, through_agreement=True)
 	balance, balance_reason = _balance(doc, statement)
 	receipt, receipt_reason = _last_receipt(statement)
 	return {
