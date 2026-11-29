@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.97 — 29 Nov 2026
+
+- **Take payment and the Finance queue** (decision G50, `docs/PAYMENT-CAPTURE_v0.2.md`). Sales finds the agreement by name, phone, plot or contract, picks the installment the customer chose, enters amount, method, reference and date, and photographs the evidence: a **payment notice** (`Sidra Payment Notice`). Finance sees notices oldest first (bank and cash one by one, ZAAD and eDahab grouped by day), prepares a **draft** ERPNext Payment Entry from a notice and submits it in ERPNext; a matching submission confirms the notice, a mismatch is refused with the reason, and Finance can return a notice to Sales with a reason. Only the General Manager can cancel a Payment Entry linked to a notice, which sends it back to Reported. Confirmed notices give the receipt with ERPNext's standard Payment Entry print format and a WhatsApp message. A notice waiting more than one business day is a Needs attention item (`attention.payment_notice_items`). Berjaya creates draft Payment Entries only and never submits one.
+- Sales sees the terms and outstanding amounts of the invoices Finance linked to an agreement it can read, without Sales Invoice read (decision G51).
+- New pages `/berjaya/payments`, `/berjaya/payments/new`, `/berjaya/payments/<notice>`, a Take payment button on Collections and a Payments menu entry. Design notes `docs/PAYMENT-NOTICE_v0.1.md`, `docs/PAYMENT-NOTICE-SCREENS_v0.1.md`.
+
 ## 0.1.91 — 29 Nov 2026
 
 - Charts follow the brand (UX-08, charts): a chart with one series (for example "New leads per month", "Installments scheduled per month") draws in terracotta instead of a random palette colour. Charts with several series, colours per bar, donuts by status and the Gantt keep their colours, because there colour tells things apart.
