@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.94 — 29 Nov 2026
+
+- **Today** page (`/berjaya/today`, in the menu after Home; staff survey, 21 Nov 2026): what this person should act on today, as counts that open the matching list. My tasks; Approvals by approval right (contracts to confirm, quotation discounts, stages to certify, BOQ revisions, variations, inspections, buyer KYC, KYC access requests); Sales (my open leads, reservations and quotations expiring in 3 days, my draft contracts, installments due today); Finance (overdue invoice terms, bank statement lines not yet matched, and the three reports Finance asked for first). Counts the user cannot read are left out, never shown as 0; no amounts are shown. New `api/today.py`; the overdue report's row filter moves to `delivery_dashboard.overdue_term_rows` so both use the same rows. Design note `docs/TODAY-PAGE_v0.1.md`.
+
 ## 0.1.91 — 29 Nov 2026
 
 - Charts follow the brand (UX-08, charts): a chart with one series (for example "New leads per month", "Installments scheduled per month") draws in terracotta instead of a random palette colour. Charts with several series, colours per bar, donuts by status and the Gantt keep their colours, because there colour tells things apart.
