@@ -26,6 +26,14 @@ class TestExecutiveMetrics(unittest.TestCase):
 		with self.assertRaises(ValueError):
 			period_window("forever", today)
 
+	def test_whole_month_windows_match_the_period_picker(self):
+		# UX-09: the same starts as frontend/src/showcase/period.js presets.
+		today = date(2026, 11, 8)
+		self.assertEqual(period_window("last_3_months", today), (date(2026, 9, 1), today))
+		self.assertEqual(period_window("this_year", today), (date(2026, 1, 1), today))
+		self.assertEqual(period_window("last_12_months", today), (date(2025, 12, 1), today))
+		self.assertEqual(period_window("last_3_months", date(2026, 2, 3))[0], date(2025, 12, 1))  # over a year end
+
 	def test_mogadishu_boundaries_for_site_datetime_fields(self):
 		start = end = date(2026, 11, 8)
 		self.assertEqual(

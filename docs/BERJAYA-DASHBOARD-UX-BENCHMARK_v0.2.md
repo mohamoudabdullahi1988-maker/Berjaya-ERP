@@ -64,7 +64,7 @@ Status values: `Open`, `In progress`, `In review`, `Done`. Update this table in 
 | UX-06 | 1 | B | Contrast and colour fixes (tiles, Leads donut) | Done (v0.1.77) |
 | UX-07 | 2 | B | `/berjaya` = General Manager role home with figures | Done (v0.1.84, v0.1.86; G46) |
 | UX-08 | 2 | B | One visual style for tiles and charts | Tiles done (v0.1.85); charts open |
-| UX-09 | 2 | A+B | One period control for the whole page | Open |
+| UX-09 | 2 | A+B | One period control for the whole page | In review (presets drive every figure; custom keeps 12 months for headline tiles) |
 | UX-10 | 2 | A+B | KPI targets and RAG state | Open |
 | UX-11 | 2 | B | Lighter Desk entry on phones | Needs decision |
 | UX-12 | 3 | A+B | Needs attention → My work with owner and actions | Open |

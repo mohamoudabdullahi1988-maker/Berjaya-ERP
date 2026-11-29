@@ -32,9 +32,10 @@ export function periodFrom(query, today = new Date()) {
   return { key, from: iso(new Date(y, m - 11, 1)), to }
 }
 
-/** The server's own periods for the Executive dashboard figures (staff_dashboard.PERIODS). */
+/** The server's period for the Executive dashboard figures (staff_dashboard.PERIODS). UX-09: each
+ * preset has the same window on the server; a custom range is not a server period, so it is null. */
 export function executivePeriod(key) {
-  return key === 'month' ? 'this_month' : 'last_90_days'
+  return { month: 'this_month', '3m': 'last_3_months', year: 'this_year', '12m': 'last_12_months' }[key] ?? null
 }
 
 export function periodLabel(period) {
