@@ -444,3 +444,13 @@ test('tiles are plain cards; only marked warning figures above zero take a colou
   assert.doesNotMatch(css, /background: var\(--bj-c-/, 'tiles no longer fill with palette colours')
   assert.doesNotMatch(css, /color: #fff/)
 })
+
+test('a one-series chart draws in the brand colour; several series keep theirs (UX-08)', async () => {
+  const { chartTone } = await import('../src/showcase/charts.js')
+  const one = [{ name: 'Leads', tone: 'sky' }]
+  assert.equal(chartTone(one, one[0]), 'terracotta')
+  const two = [{ name: 'Income', tone: 'green' }, { name: 'Expenses', tone: 'orange' }]
+  assert.deepEqual(two.map((s) => chartTone(two, s)), ['green', 'orange'])
+  const perBar = [{ name: 'Due', tone: 'sky', colours: ['rose', 'sky'] }]
+  assert.equal(chartTone(perBar, perBar[0]), 'sky') // colours per bar carry meaning
+})

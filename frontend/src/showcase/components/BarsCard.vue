@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import Card from './Card.vue'
 import { useWidth } from './useWidth'
-import { niceScale, tone } from '../charts'
+import { chartTone, niceScale, tone } from '../charts'
 import { formatValue } from '../format'
 
 const props = defineProps({ widget: { type: Object, required: true } })
@@ -41,14 +41,14 @@ const rects = computed(() => {
       let base = 0
       for (const s of bars.value) {
         const v = s.values[i]
-        out.push({ key: `${s.name}-${i}`, x: x0, w: groupW, y: y(base + v, leftScale.value), h: (v / leftScale.value.max) * plotH, fill: tone(s.tone), faded, title: `${label} · ${s.name}: ${formatValue(v, props.widget.kind)}` })
+        out.push({ key: `${s.name}-${i}`, x: x0, w: groupW, y: y(base + v, leftScale.value), h: (v / leftScale.value.max) * plotH, fill: tone(chartTone(props.widget.series, s)), faded, title: `${label} · ${s.name}: ${formatValue(v, props.widget.kind)}` })
         base += v
       }
     } else {
       const w = groupW / bars.value.length
       bars.value.forEach((s, j) => {
         const v = s.values[i]
-        out.push({ key: `${s.name}-${i}`, x: x0 + j * w, w: Math.max(1, w - 1), y: y(v, leftScale.value), h: (v / leftScale.value.max) * plotH, fill: tone(s.colours?.[i] ?? s.tone), faded, title: `${label} · ${s.name}: ${formatValue(v, props.widget.kind)}` })
+        out.push({ key: `${s.name}-${i}`, x: x0 + j * w, w: Math.max(1, w - 1), y: y(v, leftScale.value), h: (v / leftScale.value.max) * plotH, fill: tone(s.colours?.[i] ?? chartTone(props.widget.series, s)), faded, title: `${label} · ${s.name}: ${formatValue(v, props.widget.kind)}` })
       })
     }
   })
@@ -59,7 +59,7 @@ const paths = computed(() =>
   lines.value.map((s) => {
     const scale = s.axis === 'right' ? rightScale.value : leftScale.value
     const pts = s.values.map((v, i) => [PAD.left + band.value * (i + 0.5), y(v, scale)])
-    return { name: s.name, stroke: tone(s.tone), d: pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(''), pts, values: s.values }
+    return { name: s.name, stroke: tone(chartTone(props.widget.series, s)), d: pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(''), pts, values: s.values }
   }),
 )
 </script>
@@ -67,7 +67,7 @@ const paths = computed(() =>
 <template>
   <Card :title="widget.title" :note="widget.note" :to="widget.to">
     <ul class="keys">
-      <li v-for="s in widget.series" :key="s.name"><i :class="{ line: s.type === 'line' }" :style="{ background: tone(s.tone) }" />{{ s.name }}</li>
+      <li v-for="s in widget.series" :key="s.name"><i :class="{ line: s.type === 'line' }" :style="{ background: tone(chartTone(widget.series, s)) }" />{{ s.name }}</li>
       <li v-if="widget.forecastFrom !== undefined"><i class="faded" :style="{ background: tone(bars[0]?.tone) }" />Forecast</li>
     </ul>
     <div ref="el" class="plot">
