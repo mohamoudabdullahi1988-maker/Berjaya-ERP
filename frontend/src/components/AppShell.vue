@@ -32,7 +32,7 @@ const list = (key) => ({ key, label: RECORDS[key].title, to: { name: listRoute(k
 const page = (name, label, section = name) => ({ key: name, label, to: { name }, show: () => canOpen(section) })
 const linePage = (name, label) => ({ key: name, label, to: { name }, show: () => true })
 const CHILDREN = {
-  executive: [page('dashboard', 'Live dashboard')],
+  executive: [], // G46: the Live dashboard is folded into Executive
   'construction-hub': [{ ...page('construction', 'Jobs'), list: 'jobs' }, list('construction_quotations'), list('boq_revisions'), list('variations'), list('inspections'), list('risks'), linePage('design', 'Design & Engineering'), list('design_jobs')],
   realestate: [{ ...page('properties', 'Units'), list: 'units' }, list('reservations'), list('sale_quotations'), { ...page('contracts', 'Land Contracts'), list: 'contracts' }, list('title_transfers'), page('collections', 'Collections'), linePage('brokerage', 'Brokerage')],
   'crm-hub': [list('leads'), list('opportunities'), list('customers'), list('contacts'), list('addresses'), list('kyc')],

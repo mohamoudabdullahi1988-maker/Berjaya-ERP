@@ -1,6 +1,6 @@
 <script setup>
 // The live top of Home (29 Nov 2026): headline figures, what needs attention and the six-month
-// trend, from the same server answer as the Live dashboard. A source the user's role cannot read
+// trend, from the dashboard server answer (the Live dashboard page was folded into Executive, G46). A source the user's role cannot read
 // is left out or shown as Unavailable; it never shows as zero.
 import { computed, ref, watch } from 'vue'
 
@@ -94,7 +94,7 @@ const short = (value) => (isAmount(value) ? money(value, cur.value) : 'Unavailab
           </li>
         </ol>
         <p v-else class="bj-muted">Nothing needs attention right now.</p>
-        <RouterLink v-if="todo.total > todo.items.length" class="bj-link small" :to="{ name: 'dashboard' }">See all {{ todo.total }}</RouterLink>
+        <RouterLink v-if="todo.total > todo.items.length" class="bj-link small" :to="{ name: 'executive' }">See all {{ todo.total }} on Executive</RouterLink>
       </article>
 
       <article v-if="months.length" class="bj-card home__card">

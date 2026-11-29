@@ -244,7 +244,7 @@ test('the snapshot time reads as a date and time, not an ISO stamp (UX-05)', () 
 test('dashboard screens write no staging or developer wording of their own (UX-05)', async () => {
   const { readFileSync, readdirSync } = await import('node:fs')
   const src = new URL('../src/', import.meta.url)
-  const files = ['pages/Dashboard.vue', 'pages/Showcase.vue', 'pages/DeliveryDashboard.vue',
+  const files = ['pages/Showcase.vue', 'pages/DeliveryDashboard.vue', 'components/HomeOverview.vue',
     ...readdirSync(new URL('showcase/', src)).filter((f) => f.endsWith('.js')).map((f) => `showcase/${f}`),
     ...readdirSync(new URL('showcase/components/', src)).map((f) => `showcase/components/${f}`)]
   const banned = [/\bfictional\b/i, /\bstaging\b/i, /fully permitted/i, /native Receive Payment/i, /\bnot inferred\b/i, /Snapshot: /]

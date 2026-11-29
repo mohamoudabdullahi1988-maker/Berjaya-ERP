@@ -43,6 +43,10 @@ Mohamoud, after the role visibility check (`docs/DESK-DATA-AUDIT_v0.1.md`). Adde
 
 Mohamoud, closing gap 3 of the Desk data audit. **General Management** reads ERPNext Projects and Tasks in Desk; it does not create or edit them. Added to ERPNext's own rules like G44, none removed. Project Staff keep their existing rights.
 
+## G46 · Home carries the figures; the Live dashboard is folded into Executive (29 Nov 2026)
+
+Mohamoud, deciding UX-07 of the dashboard UX benchmark (`docs/BERJAYA-DASHBOARD-UX-BENCHMARK_v0.2.md`). **Home** (`/berjaya/`) opens with the headline figures, what needs attention and the six-month trend from the dashboard method (v0.1.84). The separate **Live dashboard** page is removed from the menu and `/berjaya/dashboard` opens **Executive**, so the figures live on Home and Executive only. This amends G39 for that page; Executive stays a live workspace and every other G39 rule is unchanged. The dashboard server method and its role checks are unchanged.
+
 ## Sidra feedback and first dashboard scope
 
 Siham selected these three reports in her Finance, Site Inventory and Project Reporting response (21 Nov 2026, Q13):
