@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import Card from './Card.vue'
-import { tone } from '../charts'
+import { chartTone, tone } from '../charts'
 import { formatValue } from '../format'
 import { linkTo } from '../link'
 
@@ -20,7 +20,7 @@ const funnelShare = (row) => (w.value.funnel && w.value.rows[0].values[0] ? Math
 <template>
   <Card :title="w.title" :note="w.note" :to="w.to">
     <ul v-if="w.series.length > 1" class="keys">
-      <li v-for="s in w.series" :key="s.name"><i :style="{ background: tone(s.tone) }" />{{ s.name }}</li>
+      <li v-for="s in w.series" :key="s.name"><i :style="{ background: tone(chartTone(w.series, s)) }" />{{ s.name }}</li>
     </ul>
     <ol class="rows">
       <li v-for="row in w.rows" :key="row.label">
@@ -29,11 +29,11 @@ const funnelShare = (row) => (w.value.funnel && w.value.rows[0].values[0] ? Math
           <span class="row__track" :class="{ 'row__track--grouped': !w.stacked && w.series.length > 1 }">
             <template v-if="w.stacked">
               <span class="stack">
-                <span v-for="(v, i) in row.values" :key="i" class="seg" :style="{ width: share(v), background: tone(w.series[i].tone) }" :title="`${w.series[i].name}: ${formatValue(v, w.kind)}`" />
+                <span v-for="(v, i) in row.values" :key="i" class="seg" :style="{ width: share(v), background: tone(chartTone(w.series, w.series[i])) }" :title="`${w.series[i].name}: ${formatValue(v, w.kind)}`" />
               </span>
             </template>
             <template v-else>
-              <span v-for="(v, i) in row.values" :key="i" class="bar" :style="{ width: share(v), background: tone(row.tone ?? w.series[i]?.tone) }" :title="`${w.series[i]?.name}: ${formatValue(v, w.kind)}`" />
+              <span v-for="(v, i) in row.values" :key="i" class="bar" :style="{ width: share(v), background: tone(row.tone ?? chartTone(w.series, w.series[i])) }" :title="`${w.series[i]?.name}: ${formatValue(v, w.kind)}`" />
             </template>
             <span v-if="w.marker" class="marker" :style="{ left: share(w.marker) }" />
           </span>

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.91 — 29 Nov 2026
+
+- Charts follow the brand (UX-08, charts): a chart with one series (for example "New leads per month", "Installments scheduled per month") draws in terracotta instead of a random palette colour. Charts with several series, colours per bar, donuts by status and the Gantt keep their colours, because there colour tells things apart.
+
 ## 0.1.90 — 29 Nov 2026
 
 - Act on "Needs attention" from Home (UX-12): each item shows who has it (its assignees, else the engineer) and offers Assign (ERPNext's own assignment, with a ToDo and notification, only to staff who can already open the record), Snooze (hidden from your Home until a date, at most 90 days) and Resolve (closes the assignment; the item leaves only when the job or reservation is actually updated). New `api/attention.py`; no business record is changed.

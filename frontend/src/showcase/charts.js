@@ -2,6 +2,10 @@
 
 export const tone = (name) => `var(--bj-c-${name || 'blue'})`
 
+/** UX-08 (29 Nov 2026): a chart with one series draws in the brand colour; with several, or with
+ * colours per bar, each keeps its own tone because there the colour tells series apart. */
+export const chartTone = (series, s) => (series?.length === 1 && !s?.colours ? 'terracotta' : s?.tone)
+
 /** A "nice" axis maximum and tick values for a data maximum. */
 export function niceScale(max, ticks = 4) {
   if (!(max > 0)) return { max: 1, ticks: [0, 1] }
