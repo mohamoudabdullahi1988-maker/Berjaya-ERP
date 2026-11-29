@@ -33,7 +33,7 @@ const LABELS = [
   ['property_allocation', 'Property allocation checked'],
   ['agreement_attached', 'External agreement attached'],
   ['schedule_validated', 'Installment schedule validated'],
-  ['terms_approval', 'Terms approval (Sales Manager)'],
+  ['terms_approval', 'Terms approval (General Manager)'],
   ['registration_finalized', 'Registration finalized'],
 ]
 const six = (states, extras = {}) => LABELS.map(([key, label], i) => stage(key, label, states[i], extras[key]))
@@ -73,16 +73,16 @@ test('stage 1 skipped: not a green check and not counted', async () => {
 test('stopped at a current stage: ring, who it waits on, next action, no spinner', async () => {
   const html = await render({
     timeline: flow(six(['completed', 'completed', 'completed', 'completed', 'current', 'pending'], {
-      terms_approval: { responsible: 'Sidra Sales Manager', next_action: 'confirm_contract', detail: 'Awaiting confirmation by a Sidra Sales Manager.' },
-      registration_finalized: { detail: 'After: Terms approval (Sales Manager)' },
+      terms_approval: { responsible: 'Sidra General Manager', next_action: 'confirm_contract', detail: 'Awaiting confirmation by a Sidra General Manager.' },
+      registration_finalized: { detail: 'After: Terms approval (General Manager)' },
     })),
   })
   assert.match(html, /<strong>4 of 6<\/strong> stages complete/)
   assert.equal(count(html, 'lucide-circle-dot'), 1)
   assert.equal(count(html, 'lucide-circle-dashed'), 1)
-  assert.ok(html.includes('Awaiting Sidra Sales Manager'))
+  assert.ok(html.includes('Awaiting Sidra General Manager'))
   assert.ok(html.includes('Next: Confirm contract'))
-  assert.ok(html.includes('After: Terms approval (Sales Manager)'))
+  assert.ok(html.includes('After: Terms approval (General Manager)'))
   assert.ok(!html.includes('flow__spin'))
   assert.ok(!html.includes('Loading workflow'))
 })

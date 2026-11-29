@@ -314,7 +314,7 @@ class TestContractSigning(IntegrationTestCase):
 
 	def test_submitter_must_be_able_to_read_the_signed_copy(self):
 		doc = self.contract()
-		with as_user(SALES_MANAGER):
+		with as_user(GENERAL_MANAGER):  # the confirmer (D7 as amended by G48)
 			doc = frappe.get_doc("Sidra Sale Contract", doc.name)
 			from unittest.mock import patch
 
@@ -331,12 +331,21 @@ class TestContractSigning(IntegrationTestCase):
 		with patch("frappe.core.doctype.file.file.File.exists_on_disk", return_value=False):
 			self.assert_submit_refused(doc, "missing from the server")
 
-	def test_sales_manager_submits_with_own_upload(self):
+	def test_general_manager_submits_with_the_sales_upload(self):
+		"""D7 as amended by G48: Sales prepares and uploads; the General Manager confirms."""
 		with as_user(SALES_MANAGER):
 			doc = self.contract()
 			doc = frappe.get_doc("Sidra Sale Contract", doc.name)
+			with self.assertRaises(frappe.PermissionError):
+				doc.submit()
+		self.assertEqual(frappe.db.get_value("Sidra Sale Contract", doc.name, "docstatus"), 0)
+		with as_user(GENERAL_MANAGER):
+			doc = frappe.get_doc("Sidra Sale Contract", doc.name)
 			doc.submit()
 		self.assertEqual(frappe.db.get_value("Sidra Sale Contract", doc.name, "docstatus"), 1)
+		self.assertEqual(
+			frappe.db.get_value("Sidra Sale Contract", doc.name, "terms_approved_by"), GENERAL_MANAGER
+		)
 
 	# ------------------------------------------------------------ review finding 3: notary reference
 	def test_notary_reference_whitespace_is_normalised(self):
