@@ -14,6 +14,7 @@ const ICONS = {
 
 const LINES = [
   { key: 'delivery', label: 'Home', icon: 'lucide-house', also: [] }, // the G36 landing page; each line keeps its own "Dashboard"
+  { key: 'today', label: 'Today', icon: 'lucide-list-checks', also: [] }, // what this person should do today
   { key: 'executive', label: 'Executive', icon: 'lucide-gauge', also: ['dashboard'] },
   { key: 'construction-hub', label: 'Construction', icon: 'lucide-hard-hat', also: ['construction', 'design'] },
   { key: 'realestate', label: 'Real Estate', icon: 'lucide-building-2', also: ['brokerage', 'properties', 'sales', 'contracts', 'collections'] },
