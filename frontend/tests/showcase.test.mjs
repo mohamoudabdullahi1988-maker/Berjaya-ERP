@@ -428,3 +428,18 @@ test('compact cards show their first rows and "Show all", not a scroll area of t
     assert.match(readFileSync(new URL(file, dir), 'utf8'), /@media \(max-width: 640px\)[^\n]*min-height: 44px/, `${file} has 44px phone targets`)
   }
 })
+
+// ---------------------------------------------------------------- UX-08 one tile style
+test('tiles are plain cards; only marked warning figures above zero take a colour (UX-08)', async () => {
+  const { tileState } = await import('../src/showcase/tileState.js')
+  assert.equal(tileState({ tone: 'rose', status: 'alert', value: 3 }), 'alert')
+  assert.equal(tileState({ tone: 'rose', status: 'alert', value: 0 }), 'plain') // nothing overdue: no red
+  assert.equal(tileState({ tone: 'rose', status: 'alert', value: null }), 'plain')
+  assert.equal(tileState({ tone: 'amber', status: 'warn', value: '1250.00' }), 'warn')
+  assert.equal(tileState({ tone: 'amber', value: 12 }), 'plain') // e.g. Active reservations: a tone, not a warning
+  assert.equal(tileState({ tone: 'orange', value: 900 }), 'plain') // e.g. Expenses
+  const { readFileSync } = await import('node:fs')
+  const css = readFileSync(new URL('../src/showcase/components/KpiTile.vue', import.meta.url), 'utf8')
+  assert.doesNotMatch(css, /background: var\(--bj-c-/, 'tiles no longer fill with palette colours')
+  assert.doesNotMatch(css, /color: #fff/)
+})
