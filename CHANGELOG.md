@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.96 — 29 Nov 2026
+
+- **The General Manager confirms sale contracts** (decision G48 amends D7): confirming (submitting) a generated, registered or imported contract moves from the Sidra Sales Manager to the Sidra General Manager, who gets read, write and submit on Sidra Sale Contract; the Sales Manager keeps preparing drafts. The checks before confirmation, the `terms_approved_by` / `terms_approved_on` record and the frozen terms snapshot are unchanged. The contract timeline's stage 5 reads "Terms approval (General Manager)". KYC verification, discount approval and the title transfer's second Sales Manager check stay with the Sales Manager. A patch moves the right on sites with customised contract permissions; demo contracts are confirmed as the demo General Manager. Notes: `docs/G48-CONFIRMATION_v0.1.md`.
+
 ## 0.1.91 — 29 Nov 2026
 
 - Charts follow the brand (UX-08, charts): a chart with one series (for example "New leads per month", "Installments scheduled per month") draws in terracotta instead of a random palette colour. Charts with several series, colours per bar, donuts by status and the Gantt keep their colours, because there colour tells things apart.
