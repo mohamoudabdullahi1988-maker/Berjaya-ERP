@@ -83,7 +83,16 @@ app_include_js = ["/assets/sidra_realestate/js/desk_forms.js"]
 # a KYC record is refused wherever it is made, Desk included.
 doc_events = {
 	"Payment Entry": {
-		"before_submit": "sidra_realestate.services.agreement_invoices.validate_installment_allocation"
+		# G50: payment notices. Berjaya prepares drafts only; Finance submits in ERPNext and only
+		# the General Manager cancels a linked entry (payment_entry_hooks.py).
+		"validate": "sidra_realestate.payment_entry_hooks.validate",
+		"before_submit": [
+			"sidra_realestate.services.agreement_invoices.validate_installment_allocation",
+			"sidra_realestate.payment_entry_hooks.before_submit",
+		],
+		"on_submit": "sidra_realestate.payment_entry_hooks.on_submit",
+		"before_cancel": "sidra_realestate.payment_entry_hooks.before_cancel",
+		"on_cancel": "sidra_realestate.payment_entry_hooks.on_cancel",
 	},
 	"DocShare": {"validate": "sidra_realestate.identity_access.refuse_kyc_share"},
 	# G41: no depreciation entry until Finance approves the method, lives and accounts.
@@ -122,4 +131,12 @@ doc_events = {
 		"before_cancel": "sidra_realestate.services.erpnext_selling.protect_copy",
 		"before_insert": "sidra_realestate.services.desk_permissions.refuse_hand_made",
 	},
+}
+
+# G50: a user who cannot read the agreement cannot read its payment notices.
+has_permission = {
+	"Sidra Payment Notice": "sidra_realestate.services.payment_notices.has_permission",
+}
+permission_query_conditions = {
+	"Sidra Payment Notice": "sidra_realestate.services.payment_notices.query_conditions",
 }

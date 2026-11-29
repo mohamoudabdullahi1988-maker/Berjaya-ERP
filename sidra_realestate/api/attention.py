@@ -7,9 +7,14 @@
   still late. Kept as that user's own setting, not as a ToDo, so it never shows as an assignment.
 - Resolve: closes the open assignment ToDos on the record. It changes no business record: a late
   stage leaves Needs attention only when its dates or progress are updated on the job.
+
+Payment notices (G50, P5): a notice sent to Finance that has waited more than one business day in
+Reported is a Needs attention item for Finance roles (`payment_notice_items`). It leaves the list
+when Finance confirms it in ERPNext or returns it.
 """
 
 import json
+from urllib.parse import quote
 
 import frappe
 from frappe import _
@@ -17,7 +22,8 @@ from frappe.utils import add_days, getdate
 
 from sidra_realestate.api import executive_dashboard
 
-ALLOWED = {"Sidra Construction Job", "Sidra Reservation"}
+NOTICE = "Sidra Payment Notice"
+ALLOWED = {"Sidra Construction Job", "Sidra Reservation", NOTICE}
 SNOOZE_KEY = "berjaya_attention_snoozed"
 MAX_SNOOZE_DAYS = 90
 
@@ -148,3 +154,69 @@ def resolve(doctype, name):
 	if not closed:
 		frappe.throw(_("There is no open assignment on this record for you to close"))
 	return {"closed": closed, "assigned_to": open_assignees(doctype, [name]).get(name, [])}
+
+
+def payment_notice_items(company=None):
+	"""UX-12 items for notices waiting more than one business day; Finance roles only.
+
+	Same shape as the dashboard's decision items; the current user's snoozed notices are left out.
+	Returns (items, snoozed_count)."""
+	from sidra_realestate.api.payment_notices import notice_rows
+	from sidra_realestate.services.payment_notices import is_finance, local_date
+
+	if not is_finance():
+		return [], 0
+	rows = [row for row in notice_rows("queue", company) if row["needs_attention"]]
+	hidden = snoozed()
+	snoozed_count = sum(1 for row in rows if _key(NOTICE, row["name"]) in hidden)
+	rows = [row for row in rows if _key(NOTICE, row["name"]) not in hidden]
+	assignees = open_assignees(NOTICE, {row["name"] for row in rows})
+	people = {u for row in rows for u in assignees.get(row["name"], []) + [row["reported_by"]] if u}
+	names = dict(
+		frappe.get_all("User", filters={"name": ["in", list(people)]}, fields=["name", "full_name"], as_list=True)
+		if people
+		else []
+	)
+	items = []
+	for row in rows:
+		days = row["waiting_business_days"]
+		reference = " · ".join(filter(None, (row["unit_label"], row["agreement"], row["customer_name"])))
+		assigned = assignees.get(row["name"], [])
+		paid = " ".join(filter(None, (row["currency"], row["amount"])))
+		items.append(
+			{
+				"id": row["name"],
+				"reference": row["name"],
+				"doctype": NOTICE,
+				"title": "Confirm or return a reported payment",
+				"stage_count": None,
+				"priority": "attention",
+				"priority_label": f"Waiting {days} business days",
+				"impact": {
+					"description": f"{reference}: {paid} by {row['mode_of_payment']}, "
+					f"received {row['received_on']}."
+				},
+				"owner": row["reported_by"],
+				"owner_name": names.get(row["reported_by"]) or row["reported_by"],
+				"due_date": str(local_date(row["reported_on"])),
+				"next_action": "Prepare the draft payment and submit it in ERPNext, or return the notice with a reason.",
+				"drilldown": {"path": "/berjaya/payments/" + quote(row["name"], safe="")},
+				"assigned_to": assigned,
+				"assigned_names": [names.get(u) or u for u in assigned],
+			}
+		)
+	items.sort(key=lambda item: (item["due_date"], item["reference"]))
+	return items, snoozed_count
+
+
+@frappe.whitelist(methods=["GET"])
+def get_payment_notice_attention(company=None):
+	"""Payment notices that need attention, for Home's Needs attention (Finance roles)."""
+	from sidra_realestate.api.staff_dashboard import _staff_only
+	from sidra_realestate.services.payment_notices import is_finance
+
+	_staff_only()
+	if not is_finance():
+		return {"available": False, "reason": _("Only Finance confirms payment notices."), "items": []}
+	items, snoozed_count = payment_notice_items(company)
+	return {"available": True, "total": len(items), "snoozed": snoozed_count, "items": items}
