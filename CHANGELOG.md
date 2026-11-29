@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.92 — 29 Nov 2026
+
+- **Due today** on Collections (staff survey, 21 Nov 2026): installments scheduled today, in the last 7 days or in the next 7 days, each as "Plot · contract · buyer · amount due date", with Open contract, Call and **WhatsApp** buttons. WhatsApp opens a ready-written reminder for staff to send by hand; nothing is sent automatically. Same permission scope as the installment calendar; amounts are scheduled amounts and a passed date is never called unpaid. Numbers are used only when stored in international form. New `api/due_today.py`; design note `docs/DUE-TODAY_v0.1.md`.
+
 ## 0.1.91 — 29 Nov 2026
 
 - Charts follow the brand (UX-08, charts): a chart with one series (for example "New leads per month", "Installments scheduled per month") draws in terracotta instead of a random palette colour. Charts with several series, colours per bar, donuts by status and the Gantt keep their colours, because there colour tells things apart.
