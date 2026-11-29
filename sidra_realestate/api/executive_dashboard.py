@@ -515,6 +515,7 @@ def executive_snapshot(company, currency, period, now=None):
 				{
 					"id": r.get("row_reference") or r["record"],
 					"reference": r["record"],
+					"doctype": r["doctype"],
 					"title": (
 						"Review 1 stage date exception"
 						if r["count"] == 1
@@ -541,12 +542,32 @@ def executive_snapshot(company, currency, period, now=None):
 				}
 			)
 	decisions.sort(key=lambda item: (item["due_date"], item["reference"], item["id"]))
+	# UX-12: who has the item (open native assignments), and the current user's snoozes.
+	from sidra_realestate.api.attention import open_assignees, snoozed
+
+	assignees = {}
+	for doctype in {d["doctype"] for d in decisions}:
+		assignees.update(open_assignees(doctype, {d["reference"] for d in decisions if d["doctype"] == doctype}))
+	hidden = snoozed()
+	people = {u for d in decisions for u in assignees.get(d["reference"], []) + [d.get("owner")] if u}
+	names = dict(
+		frappe.get_all("User", filters={"name": ["in", list(people)]}, fields=["name", "full_name"], as_list=True)
+		if people
+		else []
+	)
+	for d in decisions:
+		d["assigned_to"] = assignees.get(d["reference"], [])
+		d["assigned_names"] = [names.get(u) or u for u in d["assigned_to"]]
+		d["owner_name"] = names.get(d.get("owner")) or d.get("owner")
+	snoozed_count = sum(1 for d in decisions if f"{d['doctype']}::{d['reference']}" in hidden)
+	decisions = [d for d in decisions if f"{d['doctype']}::{d['reference']}" not in hidden]
 	coverage = [rows["stage_exceptions"] is not None, rows["reservations_due"] is not None]
 	decision_data = unavailable(missing)
 	if any(coverage):
 		decision_data = {
 			"available": True,
 			"total": len(decisions) if all(coverage) else None,
+			"snoozed": snoozed_count,
 			"items": decisions[:10],
 			"summary": ("Partial coverage: an exception source is unreadable. " if not all(coverage) else "")
 			+ (

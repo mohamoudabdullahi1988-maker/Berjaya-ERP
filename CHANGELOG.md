@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.90 — 29 Nov 2026
+
+- Act on "Needs attention" from Home (UX-12): each item shows who has it (its assignees, else the engineer) and offers Assign (ERPNext's own assignment, with a ToDo and notification, only to staff who can already open the record), Snooze (hidden from your Home until a date, at most 90 days) and Resolve (closes the assignment; the item leaves only when the job or reservation is actually updated). New `api/attention.py`; no business record is changed.
+
 ## 0.1.89 — 29 Nov 2026
 
 - One period for the whole Executive page (UX-09): This month, Last 3 months, This year and Last 12 months now drive the headline tiles too, instead of capping them at 90 days ("Last 3 months" used to send "last 90 days"). The dashboard and its evidence report accept `last_3_months`, `this_year` and `last_12_months` with the picker's exact windows. Current figures are labelled "now"; a custom range keeps the last 12 months for the headline tiles and says so.

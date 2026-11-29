@@ -7,8 +7,9 @@ import { computed, ref, watch } from 'vue'
 import { apiGet } from '../api'
 import { boot } from '../boot'
 import { company } from '../company'
-import { dateText, dateTimeText, isAmount, money, sitePath } from '../format'
+import { dateTimeText, isAmount, money, sitePath } from '../format'
 import { attention, exposureFlags, greeting, headlineTiles, trend } from '../home'
+import AttentionItem from './AttentionItem.vue'
 
 const METHOD = '/api/method/sidra_realestate.api.staff_dashboard.get_dashboard'
 const data = ref(null)
@@ -16,12 +17,12 @@ const loading = ref(false)
 const failed = ref(false)
 let request = 0
 
-async function load() {
+async function load(keep = false) {
   const id = ++request
-  data.value = null
+  if (!keep) data.value = null // an action's refresh keeps the page in place
   failed.value = false
   if (!company.value) return
-  loading.value = true
+  loading.value = !keep
   try {
     const { message } = await apiGet(METHOD, { company: company.value, period: 'this_month' })
     if (id === request) data.value = message && typeof message === 'object' ? message : null
@@ -31,7 +32,7 @@ async function load() {
     if (id === request) loading.value = false
   }
 }
-watch(company, load, { immediate: true })
+watch(company, () => load(), { immediate: true }) // not load(company): that would read as keep
 
 const hello = greeting(new Date().getHours(), boot?.user?.full_name)
 const cur = computed(() => data.value?.currency)
@@ -86,14 +87,10 @@ const short = (value) => (isAmount(value) ? money(value, cur.value) : 'Unavailab
           </li>
         </ul>
         <ol v-if="todo.items.length" class="home__todo">
-          <li v-for="item in todo.items" :key="item.id">
-            <component :is="sitePath(item.drilldown?.path) ? 'a' : 'div'" :href="sitePath(item.drilldown?.path) ?? undefined" class="home__todo-row">
-              <span class="home__todo-title">{{ item.title }}</span>
-              <span class="bj-muted small">{{ item.reference }} · due {{ dateText(item.due_date) }}</span>
-            </component>
-          </li>
+          <AttentionItem v-for="item in todo.items" :key="item.id" :item="item" @changed="load(true)" />
         </ol>
         <p v-else class="bj-muted">Nothing needs attention right now.</p>
+        <p v-if="todo.snoozed" class="bj-muted small">{{ todo.snoozed }} snoozed by you.</p>
         <RouterLink v-if="todo.total > todo.items.length" class="bj-link small" :to="{ name: 'executive' }">See all {{ todo.total }} on Executive</RouterLink>
       </article>
 
@@ -142,9 +139,6 @@ const short = (value) => (isAmount(value) ? money(value, cur.value) : 'Unavailab
 .home__flags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 12.5px; }
 .home__flags li > * { display: inline-block; padding: 4px 10px; border-radius: 999px; background: var(--bj-chip-amber-bg); color: var(--bj-chip-amber-ink); text-decoration: none; }
 .home__todo { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.home__todo-row { display: grid; gap: 2px; padding: 8px 10px; border-radius: 8px; border-left: 3px solid var(--bj-state-blocked); background: var(--bj-ground); color: var(--bj-ink); text-decoration: none; }
-a.home__todo-row:hover { background: var(--bj-terracotta-tint); }
-.home__todo-title { font-weight: 600; font-size: 14px; }
 .home__months { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 0; padding: 0; list-style: none; }
 .home__months li { display: grid; gap: 4px; }
 .home__cols { display: flex; align-items: flex-end; justify-content: center; gap: 3px; height: 110px; border-bottom: 1px solid var(--bj-line); }
@@ -157,7 +151,7 @@ a.home__todo-row:hover { background: var(--bj-terracotta-tint); }
 .home__swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-left: 8px; }
 .home__swatch:first-child { margin-left: 0; }
 @media (max-width: 640px) {
-  .home__tile, .home__todo-row, .home__flags li > * { min-height: 44px; }
+  .home__tile, .home__flags li > * { min-height: 44px; }
   .home__value { font-size: 20px; }
 }
 </style>

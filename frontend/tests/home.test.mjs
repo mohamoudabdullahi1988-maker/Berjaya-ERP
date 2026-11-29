@@ -76,3 +76,13 @@ test('the attention total is the server total, not the ten items it sends', () =
   assert.equal(attention({ executive: { available: true, decisions: { available: true, total: 25, items } } }).total, 25)
   assert.equal(attention({ executive: { available: true, decisions: { available: true, total: null, items } } }).total, 10)
 })
+
+test('attention owner: assignees first, then the engineer, else nobody (UX-12)', async () => {
+  const { ownerText, snoozeBounds } = await import('../src/home.js')
+  assert.equal(ownerText({ assigned_to: ['a@x'], assigned_names: ['Amina Ali'], owner_name: 'Omar' }), 'Assigned to Amina Ali')
+  assert.equal(ownerText({ assigned_to: ['a@x'], assigned_names: [] }), 'Assigned to a@x')
+  assert.equal(ownerText({ assigned_to: [], owner: 'eng@x', owner_name: 'Omar Farah' }), 'Engineer Omar Farah')
+  assert.equal(ownerText({ assigned_to: [] }), 'No owner yet')
+  // Snooze dates: tomorrow to 90 days ahead, a week by default (the server checks the same).
+  assert.deepEqual(snoozeBounds(new Date(2026, 10, 29)), { min: '2026-11-30', week: '2026-12-06', max: '2027-02-27' })
+})
