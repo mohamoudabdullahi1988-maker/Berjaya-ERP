@@ -1,5 +1,10 @@
 # Changelog
 
+## Docs — 29 Nov 2026
+
+- Record G47 in `docs/DECISIONS-AND-GATES_v0.6.md`: Codex is no longer on the project and Claude Code owns all Berjaya work, split across parallel workers with one branch and PR each. CLAUDE.md, AGENTS.md and README point to it.
+- Draft `docs/PAYMENT-CAPTURE_v0.1.md` for approval: Sales reports a payment notice, Finance confirms it by linking its own ERPNext Payment Entry, Sales sends the receipt. Nothing is built until approved; Berjaya posts nothing.
+
 ## 0.1.91 — 29 Nov 2026
 
 - Charts follow the brand (UX-08, charts): a chart with one series (for example "New leads per month", "Installments scheduled per month") draws in terracotta instead of a random palette colour. Charts with several series, colours per bar, donuts by status and the Gantt keep their colours, because there colour tells things apart.
