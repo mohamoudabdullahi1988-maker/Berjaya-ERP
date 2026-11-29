@@ -46,14 +46,14 @@ Fields a site's DocType does not have are skipped. Not covered: Address, Opportu
 - A Contact's `mobile_no` / `phone` still equal their primary row (`is_primary_mobile_no` / `is_primary_phone`) after conversion.
 - A verified Sidra Customer KYC is compared with its saved copy before the number is reformatted, so a format-only change does not send it back to Draft. A number the user actually changes still does.
 - A number that cannot be converted is saved unchanged, with no error or warning: staff are never blocked.
-- Contracts are converted when saved or submitted; contracts submitted before G49 only through the patch (§4).
+- Contracts are converted when saved or submitted. Contracts confirmed before G49 are frozen and keep their numbers as signed; the patch converts draft contracts only (§4).
 
 ## 4. Existing records
 
 Patch `sidra_realestate.patches.v0_5.set_international_phone_numbers` (runs once on `bench migrate`):
 
 - Reads each DocType and child table in batches of 500 by name, so large tables are safe.
-- Writes with `frappe.db.set_value(..., update_modified=False)`: no document events, notifications, Version rows or changed modified dates. Records of every status are converted, including submitted and cancelled contracts: only the format of the number changes, not the number.
+- Writes with `frappe.db.set_value(..., update_modified=False)`: no document events, notifications, Version rows or changed modified dates. Submitted and cancelled records of a submittable DocType (signed Sidra Sale Contracts and their party rows) are left exactly as signed; only drafts are converted.
 - Idempotent: a converted value is already in `+252` form, so a rerun changes nothing.
 
 **Seeing what was left for review.** The patch prints, per DocType, how many values were converted and the record name and field of each value left for review (for example `review: Lead CRM-LEAD-2026-00012 (phone)`, `review: Contact <contact name> (phone_nos.phone)`). Phone numbers themselves are never printed. Numbers with another country code are not listed: they already work. To see the list again later, an Administrator can run in `bench --site <site> console`:

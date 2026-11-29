@@ -165,3 +165,23 @@ class TestPhoneNumbers(IntegrationTestCase):
 		self.assertEqual(
 			frappe.db.get_value("Lead", lead.name, ["mobile_no", "phone"]), (INTERNATIONAL, SHORT)
 		)
+
+	def test_patch_leaves_signed_contracts_as_signed(self):
+		draft = self.draft_contract(buyer_agent_name="_Test Agent")
+		signed = self.draft_contract(buyer_agent_name="_Test Agent")
+		for name in (draft.name, signed.name):
+			frappe.db.set_value(
+				"Sidra Sale Contract", name, "buyer_agent_phone", LOCAL, update_modified=False
+			)
+		# A confirmed contract is frozen: simulate one saved before G49.
+		frappe.db.set_value("Sidra Sale Contract", signed.name, "docstatus", 1, update_modified=False)
+		party = signed.parties[0].name
+		frappe.db.set_value("Sidra Contract Party", party, "phone", LOCAL, update_modified=False)
+
+		convert_existing()
+
+		self.assertEqual(
+			frappe.db.get_value("Sidra Sale Contract", draft.name, "buyer_agent_phone"), INTERNATIONAL
+		)
+		self.assertEqual(frappe.db.get_value("Sidra Sale Contract", signed.name, "buyer_agent_phone"), LOCAL)
+		self.assertEqual(frappe.db.get_value("Sidra Contract Party", party, "phone"), LOCAL)

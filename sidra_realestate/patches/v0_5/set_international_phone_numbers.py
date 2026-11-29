@@ -9,6 +9,9 @@ Records are read in batches by name, so large tables are safe.
 The summary printed at the end gives, per DocType, how many values were converted and the record
 name and field of every value left for review. Phone numbers themselves are never printed.
 Originals are not kept (docs/PHONE-NUMBERS_v0.1.md §5).
+
+Submitted and cancelled records of a submittable DocType (signed Sidra Sale Contracts and their
+party rows) are frozen and are not rewritten; only drafts are converted.
 """
 
 import frappe
@@ -32,18 +35,30 @@ def convert_existing() -> dict:
 		meta = frappe.get_meta(doctype)
 		fields = [f for f in present_fields(meta, spec["fields"]) if frappe.db.has_column(doctype, f)]
 		counts = summary.setdefault(doctype, {"converted": 0, "review": []})
+		drafts_only = bool(meta.is_submittable)  # signed records stay exactly as signed
 		if fields:
-			_convert_table(doctype, fields, counts)
+			_convert_table(doctype, fields, counts, drafts_only=drafts_only)
 		for table, (child, child_fields) in present_tables(meta, spec.get("tables", {})).items():
 			child_fields = [f for f in child_fields if frappe.db.has_column(child, f)]
 			if child_fields:
-				_convert_table(child, child_fields, counts, parenttype=doctype, parentfield=table)
+				_convert_table(
+					child,
+					child_fields,
+					counts,
+					parenttype=doctype,
+					parentfield=table,
+					drafts_only=drafts_only,
+				)
 	return summary
 
 
-def _convert_table(doctype, fields, counts, parenttype=None, parentfield=None):
-	"""Convert `fields` of `doctype` in batches; child rows are reported as parent + `table.field`."""
+def _convert_table(doctype, fields, counts, parenttype=None, parentfield=None, drafts_only=False):
+	"""Convert `fields` of `doctype` in batches; child rows are reported as parent + `table.field`.
+
+	With `drafts_only`, only draft records (or child rows of draft parents) are touched.
+	"""
 	table = frappe.qb.DocType(doctype)
+	parent_table = frappe.qb.DocType(parenttype) if parenttype else None
 	columns = [table.name, *(table[f] for f in fields)]
 	if parenttype:
 		columns.append(table.parent)
@@ -52,6 +67,13 @@ def _convert_table(doctype, fields, counts, parenttype=None, parentfield=None):
 		query = frappe.qb.from_(table).select(*columns).where(table.name > last)
 		if parenttype:
 			query = query.where(table.parenttype == parenttype).where(table.parentfield == parentfield)
+			if drafts_only:
+				drafts = (
+					frappe.qb.from_(parent_table).select(parent_table.name).where(parent_table.docstatus == 0)
+				)
+				query = query.where(table.parent.isin(drafts))
+		elif drafts_only:
+			query = query.where(table.docstatus == 0)
 		rows = query.orderby(table.name).limit(BATCH).run(as_dict=True)
 		if not rows:
 			return

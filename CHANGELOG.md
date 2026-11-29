@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.95 — 29 Nov 2026
+
+- **Phone numbers in +252 form** (decision G49), so the WhatsApp and Call buttons work: a Somaliland mobile number typed as `063…`, `63…`, `252…` or `00252…` is saved as `+25263…` on Contact (and its phone rows), Customer, Lead, Sidra Customer KYC (phone and guarantor) and Sidra Sale Contract (buyer's agent and parties). A number that does not fit (another country, a landline, wrong length) is saved as typed and never blocks saving. A one-time patch converts existing records without changing their modified dates and prints the record and field of each value left for review (never the number). Signed contracts are frozen and keep their numbers as signed; only drafts are converted. Design note `docs/PHONE-NUMBERS_v0.1.md`.
+
 ## 0.1.91 — 29 Nov 2026
 
 - Charts follow the brand (UX-08, charts): a chart with one series (for example "New leads per month", "Installments scheduled per month") draws in terracotta instead of a random palette colour. Charts with several series, colours per bar, donuts by status and the Gantt keep their colours, because there colour tells things apart.
