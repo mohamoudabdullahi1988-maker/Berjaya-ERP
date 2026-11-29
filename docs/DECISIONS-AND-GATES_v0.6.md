@@ -23,6 +23,14 @@ The General Manager also:
 
 Mohamoud. Somaliland phone numbers are stored as **+252…**, in existing records (one-time patch) and when records are saved. A local mobile number such as `063…` becomes `+25263…`. A number that does not fit the rule (another country, a landline, too short or long) is left unchanged and listed for review; it is never guessed. This lets the WhatsApp and Call buttons work. Details: `docs/PHONE-NUMBERS_v0.1.md`.
 
+## G50 · Payment capture approved (29 Nov 2026)
+
+Mohamoud approved the [payment capture spec](PAYMENT-CAPTURE_v0.2.md): Sales reports a payment notice; Finance prepares a **draft** ERPNext Payment Entry from it and submits it in ERPNext; a matching submission confirms the notice; Sales then gives the receipt (ERPNext's standard Payment Entry print format until Sidra supplies its own). Only the General Manager cancels a linked Payment Entry (G48). A notice waiting more than one business day needs attention. Unidentified money stays with Finance in ERPNext.
+
+This is the first Berjaya code path that creates a Payment Entry. It creates **drafts only**, under the Finance user's own permissions; a voucher is posted only when Finance submits it in ERPNext, as today (G43). CLAUDE.md rule 3 is otherwise unchanged.
+
+**Brokerage (P8):** brokerage payments are recorded as **a sales expense tied to cost of sales**, as Siham answered in the survey. This replaces the open P8 item; the brokerage module ([draft spec](BROKERAGE_v0.1.md), G28) must follow it when built.
+
 ## Language
 
 Somali wording for reminders and messages is deferred (Mohamoud, 29 Nov 2026). Messages are in English for now; the single template place is kept so Somali can be added later.
@@ -35,11 +43,12 @@ Somali wording for reminders and messages is deferred (Mohamoud, 29 Nov 2026). M
 | Claude Code | `feature/berjaya-live-workspaces` | Former Codex scope from v0.5: Berjaya Vue workspaces, workflow window, shared Desk entry and the fictional Investment presentation. |
 | Claude Code | `feature/berjaya-customer-card`, `feature/berjaya-due-today`, `feature/berjaya-today` | First usability batch from the staff survey (21 Nov 2026), read-only: customer answer card with WhatsApp share, Due today list with WhatsApp click-to-chat, and a Today page per role. The plot or house number is shown beside the contract or job number. |
 | Claude Code | `feature/sales-g48-gm-confirms`, `feature/crm-phone-international` | G48 confirmation role and G49 phone numbers. |
-| Claude Code | `feature/docs-work-split-v0.6` | Draft [payment capture and Finance confirmation spec](PAYMENT-CAPTURE_v0.1.md) for approval. Nothing in it is built until Mohamoud approves it (CLAUDE.md rules 1–3). |
+| Claude Code | `feature/docs-work-split-v0.6` | [Payment capture and Finance confirmation spec](PAYMENT-CAPTURE_v0.2.md), approved (G50). |
+| Claude Code | `feature/installments-payment-notice` | Build G50: payment notice, Finance queue, draft Payment Entry, confirmation and receipt. |
 
 ## Revision history
 
 | Version | Date | Change |
 | --- | --- | --- |
-| 0.6 | 29 Nov 2026 | G47: Codex retired; Claude Code owns all Berjaya work and may split it across parallel workers. G48: the General Manager confirms agreements, approves receipt corrections and decides brokerage accounting. G49: phone numbers in +252 form. Somali deferred |
+| 0.6 | 29 Nov 2026 | G47: Codex retired; Claude Code owns all Berjaya work and may split it across parallel workers. G48: the General Manager confirms agreements, approves receipt corrections and decides brokerage accounting. G49: phone numbers in +252 form. Somali deferred. G50: payment capture approved; brokerage as a sales expense tied to cost of sales |
 | 0.5 | 25 Nov 2026 | G39 and the Claude Code / Codex work split |

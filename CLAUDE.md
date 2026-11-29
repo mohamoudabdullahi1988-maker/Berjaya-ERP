@@ -43,4 +43,4 @@ bench --site sidra.local export-fixtures --app sidra_realestate
 
 ## Next task
 
-See the [v0.6 work split](docs/DECISIONS-AND-GATES_v0.6.md): the first usability batch from the staff survey (customer answer card, Due today with WhatsApp, Today page) and the [payment capture spec](docs/PAYMENT-CAPTURE_v0.1.md) awaiting approval. The Construction pilot of [issue #15](https://github.com/mohamoudabdullahi1988-maker/Berjaya-ERP/issues/15) remains: populating the guarded test-site pilot and adopting fictional Construction jobs. Branch from `develop` and check for related open PRs and branches before starting.
+See the [v0.6 work split](docs/DECISIONS-AND-GATES_v0.6.md): the first usability batch from the staff survey (customer answer card, Due today with WhatsApp, Today page) and building the approved [payment capture spec](docs/PAYMENT-CAPTURE_v0.2.md) (G50). The Construction pilot of [issue #15](https://github.com/mohamoudabdullahi1988-maker/Berjaya-ERP/issues/15) remains: populating the guarded test-site pilot and adopting fictional Construction jobs. Branch from `develop` and check for related open PRs and branches before starting.
