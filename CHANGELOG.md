@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.89 — 29 Nov 2026
+
+- One period for the whole Executive page (UX-09): This month, Last 3 months, This year and Last 12 months now drive the headline tiles too, instead of capping them at 90 days ("Last 3 months" used to send "last 90 days"). The dashboard and its evidence report accept `last_3_months`, `this_year` and `last_12_months` with the picker's exact windows. Current figures are labelled "now"; a custom range keeps the last 12 months for the headline tiles and says so.
+
 ## 0.1.88 — 29 Nov 2026
 
 - Plain wording for the notes under the management figures (UX-05, server part): no more "fictional", "staging", "fully permitted" or "native Receive Payment Entries"; short business notes keep the caveats ("Agreed value, not revenue"), with dates written as "1 Nov – 29 Nov 2026".

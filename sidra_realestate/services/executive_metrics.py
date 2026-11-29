@@ -8,10 +8,21 @@ from datetime import date, datetime, time, timedelta
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from zoneinfo import ZoneInfo
 
+# Whole-month windows, the same as the workspace period picker's presets (UX-09, 29 Nov 2026):
+# the month count includes the current month, which runs to today.
+MONTH_WINDOWS = {"this_month": 1, "last_3_months": 3, "last_12_months": 12}
+
+
+def _months_back(first_of_month, months):
+	index = first_of_month.year * 12 + first_of_month.month - 1 - months
+	return date(index // 12, index % 12 + 1, 1)
+
 
 def period_window(period, today):
-	if period == "this_month":
-		return today.replace(day=1), today
+	if period in MONTH_WINDOWS:
+		return _months_back(today.replace(day=1), MONTH_WINDOWS[period] - 1), today
+	if period == "this_year":
+		return date(today.year, 1, 1), today
 	if period in ("last_30_days", "last_90_days"):
 		return today - timedelta(days=(30 if period == "last_30_days" else 90) - 1), today
 	raise ValueError("Unsupported reporting period")

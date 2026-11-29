@@ -31,7 +31,8 @@ from sidra_realestate.services.executive_metrics import (
 )
 from sidra_realestate.services.executive_metrics import money as exact_money
 
-PERIODS = {"this_month", "last_30_days", "last_90_days"}
+# UX-09: the workspace picker's presets too, so Executive figures follow the page's one period.
+PERIODS = {"this_month", "last_30_days", "last_90_days", "last_3_months", "this_year", "last_12_months"}
 LOCATION_DOCTYPES = ("Sidra Unit", "Sidra Construction Job")
 LIST_LIMIT = 20
 LOCATION_LIMIT = 500

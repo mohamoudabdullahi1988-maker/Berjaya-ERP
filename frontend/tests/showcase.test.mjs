@@ -381,14 +381,15 @@ test('dashboard period: presets, custom range, fallbacks, and the range sent to 
   assert.deepEqual(periodFrom({ period: 'custom', from: '2026-07-01', to: '2026-06-30' }, today), { key: 'custom', from: '2025-12-01', to: '2026-11-15' })
   assert.equal(periodFrom({ period: 'nonsense' }, today).key, '12m')
   assert.equal(executivePeriod('month'), 'this_month')
-  assert.equal(executivePeriod('year'), 'last_90_days') // the dashboard's widest period
+  // UX-09: every preset has the same window on the server; a custom range has none.
+  assert.deepEqual(['month', '3m', 'year', '12m', 'custom'].map(executivePeriod), ['this_month', 'last_3_months', 'this_year', 'last_12_months', null])
   assert.equal(periodLabel({ key: 'custom', from: '2026-03-01', to: '2026-06-30' }), '2026-03-01 to 2026-06-30')
 
   const { loadExecutiveSources } = await import('../src/showcase/liveSources.js')
   const calls = []
   await loadExecutiveSources('Synthetic Homes', async (method, params) => { calls.push([method, params]); throw new Error('offline') }, { key: '3m', from: '2026-09-01', to: '2026-11-15' })
   const byMethod = Object.fromEntries(calls.map(([m, p]) => [m.split('.').pop(), p]))
-  assert.equal(byMethod.get_dashboard.period, 'last_90_days')
+  assert.equal(byMethod.get_dashboard.period, 'last_3_months') // the same three months as the other sources
   assert.equal(byMethod.get_construction_live.from_date, '2026-09-01')
   assert.equal(byMethod.get_realestate_live.to_date, '2026-11-15')
 })

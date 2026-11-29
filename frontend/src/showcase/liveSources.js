@@ -29,7 +29,8 @@ export async function loadExecutiveSources(company, get = apiGet, period = null)
     } catch (error) { return { error: error.message || 'These records could not be loaded.' } }
   }
   const [dashboard, construction, realestate] = await Promise.all([
-    answer(EXECUTIVE_METHOD, (d) => validExecutive(d, company), { period: period ? executivePeriod(period.key) : 'this_month' }),
+    // UX-09: the dashboard figures follow the page's period; a custom range shows the last 12 months.
+    answer(EXECUTIVE_METHOD, (d) => validExecutive(d, company), { period: period ? executivePeriod(period.key) ?? 'last_12_months' : 'this_month' }),
     answer(LIVE_METHOD, (d) => validLiveSource(d, company, 'construction'), range),
     answer(REALESTATE_METHOD, (d) => validLiveSource(d, company, 'realestate'), range),
   ])

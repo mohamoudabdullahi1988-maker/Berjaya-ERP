@@ -103,6 +103,8 @@ class TestStaffDashboard(IntegrationTestCase):
 				get_dashboard(company="_No Such Company")
 			with self.assertRaises(frappe.ValidationError):
 				get_dashboard(company=COMPANY, period="forever")
+			for period in ("last_3_months", "this_year", "last_12_months"):  # UX-09: the picker's presets
+				self.assertEqual(get_dashboard(company=COMPANY, period=period)["period"], period)
 
 	def test_outsider_denied(self):
 		with as_user(OUTSIDER), self.assertRaises(frappe.PermissionError):

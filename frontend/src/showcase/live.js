@@ -237,10 +237,10 @@ export const EXECUTIVE_METHOD = '/api/method/sidra_realestate.api.staff_dashboar
 /** Present the server's counts without substituting sample figures or calculating business totals. */
 export function executivePage(data, pageMeta) {
   const summary = data.summary
-  const contractPeriod = ({ this_month: 'this month', last_30_days: 'last 30 days', last_90_days: 'last 90 days' })[data.period] || 'reporting period'
+  const contractPeriod = ({ this_month: 'this month', last_30_days: 'last 30 days', last_90_days: 'last 90 days', last_3_months: 'last 3 months', this_year: 'this year', last_12_months: 'last 12 months' })[data.period] || 'reporting period'
   const tiles = [
-    ['Units available', 'units_available', 'properties', 'green'],
-    ['Active reservations', 'active_reservations', 'reservations', 'blue'],
+    ['Units available now', 'units_available', 'properties', 'green'], // UX-09: current, not period
+    ['Active reservations now', 'active_reservations', 'reservations', 'blue'],
     [`Contracts confirmed (${contractPeriod})`, 'confirmed_contracts', 'contracts', 'purple'],
   ]
   const property = data.property

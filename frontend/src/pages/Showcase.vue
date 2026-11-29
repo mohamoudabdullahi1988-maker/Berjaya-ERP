@@ -71,8 +71,12 @@ async function loadLive() {
 watch([hasLiveReport, () => company.value, () => route.meta.showcase, tab, periodKey], loadLive, { immediate: true })
 
 const periodNote = computed(() => {
-  const executive = route.meta.showcase === 'executive' && !['month', '3m'].includes(period.value.key)
-  return executive ? 'Executive totals from the dashboard cover the last 90 days at most; construction and sales below follow the period.' : `Live records for ${periodLabel(period.value)}. Figures marked as of today (units, stock, open risks, amounts owed) do not change with the period.`
+  // UX-09: every preset drives every figure; only a custom range differs for the headline tiles.
+  const customExecutive = route.meta.showcase === 'executive' && period.value.key === 'custom'
+  const current = 'Units, reservations, stock, open risks and amounts owed are current and do not change with the period.'
+  return customExecutive
+    ? `Construction and sales follow ${periodLabel(period.value)}; the headline tiles show the last 12 months. ${current}`
+    : `Figures for ${periodLabel(period.value).toLowerCase()}. ${current}`
 })
 const page = computed(() => {
   if (!liveData.value) return null
