@@ -44,7 +44,6 @@ from sidra_realestate.tests.helpers import (
 
 NOTICE = "Sidra Payment Notice"
 CONTRACT = "Sidra Sale Contract"
-INVOICE_READER = "_Test Sidra Invoice Reader"  # test-only: lets the reporter read Sales Invoices
 REPORTER = "paynotice.sales@example.com"
 OTHER_REPORTER = "paynotice.sales2@example.com"
 FINANCE = "paynotice.finance@example.com"
@@ -68,16 +67,9 @@ class PaymentNoticeFixtures:
 	def setUpClass(cls):
 		super().setUpClass()
 		ensure_base_records()
-		if not frappe.db.exists("Role", INVOICE_READER):
-			frappe.get_doc({"doctype": "Role", "role_name": INVOICE_READER, "desk_access": 1}).insert(
-				ignore_permissions=True
-			)
-		if not frappe.db.exists("Custom DocPerm", {"parent": "Sales Invoice", "role": INVOICE_READER}):
-			from frappe.permissions import add_permission
-
-			add_permission("Sales Invoice", INVOICE_READER, 0, "read")
-		ensure_user(REPORTER, ["Sidra Sales User", "Sales User", INVOICE_READER])
-		ensure_user(OTHER_REPORTER, ["Sidra Sales User", "Sales User", INVOICE_READER])
+		# G51: Sales reads an agreement's verified invoice terms without Sales Invoice read.
+		ensure_user(REPORTER, ["Sidra Sales User", "Sales User"])
+		ensure_user(OTHER_REPORTER, ["Sidra Sales User", "Sales User"])
 		ensure_user(FINANCE, ["Sidra Finance Reviewer", "Accounts Manager", "Accounts User"])
 		ensure_user(GM, ["Sidra General Manager", "Accounts Manager"])
 		ensure_user(ACCOUNTS_ONLY, ["Accounts Manager"])
@@ -414,10 +406,15 @@ class TestPaymentNotices(PaymentNoticeFixtures, IntegrationTestCase):
 				mode_of_payment=WALLET,
 				received_on=str(self.day),
 			)
-		with as_user(SALES_USER):
-			terms = get_payable_terms(CONTRACT, self.contract.name)  # no Sales Invoice read in this role
-		self.assertEqual((terms["available"], terms["terms"]), (False, []))
-		self.assertEqual(terms["reason"], service.NO_INVOICES)
+		# G51: a Sales role without Sales Invoice read still sees this agreement's verified terms,
+		# but not the invoice itself.
+		self.assertFalse(frappe.has_permission("Sales Invoice", "read", user=REPORTER))
+		with as_user(REPORTER):
+			terms = get_payable_terms(CONTRACT, self.contract.name)
+			with self.assertRaises(frappe.PermissionError):
+				frappe.get_doc("Sales Invoice", self.invoice.name).check_permission("read")
+		self.assertTrue(terms["available"])
+		self.assertEqual({row["sales_invoice"] for row in terms["terms"]}, {self.invoice.name})
 
 	def test_who_can_read_a_notice(self):
 		name = self.report()

@@ -55,7 +55,7 @@ Invoices: a term-based invoice (G43: named, distinct terms; *allocate payment ba
 - `write` on the notice is only the door: the controller lets Sales change the report fields and nothing else. Status, history, confirmation and return fields are set by the server only (`flags.payment_notice_system` / `flags.reporting`, which a client cannot set). Finance saving a notice from a form is refused.
 - Evidence is a private File attached to the notice, so Frappe serves it only to users who can read the notice.
 - Role checks for the API: Sales = Sidra Sales User / Sidra Sales Manager; Finance = Sidra Finance Reviewer / Accounts User / Accounts Manager; General Manager = Sidra General Manager (Administrator also passes, for maintenance and tests).
-- **Sales and Sales Invoice read.** `get_payable_terms` and the report checks read invoices under the reporter's own permissions, like the customer answer card. ERPNext does not give Sales roles Sales Invoice read, and G44 adds none, so on a standard site a Sales user sees "Your role does not include sales invoices." and cannot report until a Sales Invoice read rule is granted to the Sales roles. That grant is a permission decision for Sidra management; it is **not** made by this change.
+- **Sales and Sales Invoice read (decision G51).** Sales roles have no Sales Invoice read in ERPNext. `get_payable_terms` and the report checks show the terms and outstanding amounts of the invoices Finance has linked to an agreement the user can already read (that agreement's Company and customer only), without giving Sales read access to Sales Invoice itself. Sales still cannot open the Sales Invoice list or any other invoice.
 
 ### Narrow exception: the receipt
 

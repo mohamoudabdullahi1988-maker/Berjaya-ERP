@@ -43,7 +43,6 @@ def money(value):
 	return exact_money(value)
 
 
-NO_INVOICES = _("Your role does not include sales invoices.")
 NOT_LINKED = _("No Finance-verified invoice is linked to this agreement yet.")
 
 CUSTOM_FIELDS = {
@@ -195,22 +194,25 @@ def unit_label(doc):
 
 
 def payable_terms(doc):
-	"""Open terms of the agreement's Finance-verified invoices, read with the user's permissions.
+	"""Open terms of the agreement's Finance-verified invoices.
+
+	Decision G51 (29 Nov 2026): Sales sees the terms and outstanding amounts of invoices Finance
+	has linked to an agreement the user can already read, without read access to Sales Invoice
+	itself. `doc` must therefore come from `agreement()` (or a controller that checked it); the
+	invoices read here are only that agreement's verified links, for its Company and customer.
 
 	Term-based invoices (G43) give one row per named ERPNext payment term with an outstanding
 	amount; an invoice without term-based allocation and a single schedule row gives one row for
 	the whole invoice (payment_term None).
 	"""
 	result = {"available": False, "reason": None, "currency": None, "terms": []}
-	if not frappe.has_permission(INVOICE, "read"):
-		return {**result, "reason": NO_INVOICES}
 	names = frappe.get_all(
 		MAPPING,
 		filters={"company": doc.company, "agreement_doctype": doc.doctype, "agreement": doc.name},
 		pluck="sales_invoice",
 	)
 	invoices = (
-		frappe.get_list(
+		frappe.get_all(  # G51: only this readable agreement's verified links
 			INVOICE,
 			filters={
 				"name": ["in", names],
@@ -230,8 +232,7 @@ def payable_terms(doc):
 		return {**result, "reason": NOT_LINKED}
 	terms, currencies, problems = [], set(), []
 	for name in invoices:
-		invoice = frappe.get_doc(INVOICE, name)
-		invoice.check_permission("read")
+		invoice = frappe.get_doc(INVOICE, name)  # G51: a verified link of a readable agreement
 		if flt(invoice.outstanding_amount) <= 0:
 			continue
 		if invoice.currency != invoice.party_account_currency:
