@@ -212,6 +212,22 @@ class TestExecutiveDashboard(IntegrationTestCase):
 		self.assertEqual(frappe.db.get_value(job.doctype, job.name, "modified"), before)
 		self.assertEqual(len(self.evidence("stage_exceptions")), 1)
 
+	def test_user_facing_text_has_no_developer_wording(self):
+		# UX-05: notes under figures read as business text, with dates as people write them.
+		from sidra_realestate.api.executive_dashboard import span
+
+		self.contract()
+		data = self.dashboard()["executive"]
+		texts = [m.get("detail") or m.get("reason") or "" for m in data["metrics"].values()]
+		texts += [data["period_label"], data["trends"]["period_label"]]
+		banned = ("fictional", "staging", "fully permitted", "receive payment entries", "not inferred", "inaccessible")
+		for text in texts:
+			with self.subTest(text=text):
+				self.assertFalse([w for w in banned if w in text.lower()])
+				self.assertNotRegex(text, r"\d{4}-\d{2}-\d{2}")
+		self.assertEqual(span("2026-11-01", "2026-11-29"), "1 Nov – 29 Nov 2026")
+		self.assertEqual(span("2025-12-30", "2026-01-28"), "30 Dec 2025 – 28 Jan 2026")
+
 	def test_one_attention_item_per_job_with_its_stage_count(self):
 		# UX-04: a job with two late stages is one item (oldest date first), not two.
 		job = frappe.get_doc(

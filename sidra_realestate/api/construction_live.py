@@ -13,9 +13,11 @@ import frappe
 from frappe import _
 from frappe.utils import getdate, nowdate
 
+from sidra_realestate.api.executive_dashboard import ACTIVE_JOBS
 from sidra_realestate.api.live_period import block, period, within
 from sidra_realestate.api.location_geometry import extract_point, legacy_point
 from sidra_realestate.api.staff_dashboard import _staff_only, money
+from sidra_realestate.services.executive_metrics import stage_overdue
 
 JOB = "Sidra Construction Job"
 VARIATION = "Sidra Variation Order"
@@ -118,7 +120,7 @@ def _jobs(company, today):
 		own = by_job.get(job.name, [])
 		point = extract_point(job.sidra_location) or legacy_point(job.gps)
 		overdue = [
-			s for s in own if s.status != "Completed" and s.planned_end and getdate(s.planned_end) < today
+			s for s in own if stage_overdue(s, today)  # UX-01: the one overdue rule, as on Home
 		]
 		starts = [s.planned_start for s in own if s.planned_start]
 		ends = [s.planned_end for s in own if s.planned_end]
@@ -171,8 +173,9 @@ def _jobs(company, today):
 		"reason": None,
 		"rows": rows,
 		"summary": {
-			"active_jobs": sum(r["status"] in ("Contracted", "In Progress", "On Hold") for r in rows),
-			"overdue_stages": sum(r["stages_overdue"] for r in rows),
+			"active_jobs": sum(r["status"] in ACTIVE_JOBS for r in rows),
+			# UX-01: active jobs only, as the Home figure; a cancelled job's stages are not overdue.
+			"overdue_stages": sum(r["stages_overdue"] for r in rows if r["status"] in ACTIVE_JOBS),
 		},
 	}
 

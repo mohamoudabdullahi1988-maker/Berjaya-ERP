@@ -17,6 +17,7 @@ from sidra_realestate.services.executive_metrics import (
 	period_window,
 	registration_day,
 	stage_date_exception,
+	stage_overdue,
 )
 
 REPORT = "Sidra Executive Detail"
@@ -262,6 +263,14 @@ def _evidence_rows(source, metric, start):
 	frappe.throw(_("Unknown executive report metric"))
 
 
+def span(first, last):
+	"""UX-05: "1 Nov – 29 Nov 2026" for two dates, as people read them (not ISO)."""
+	first, last = getdate(first), getdate(last)
+	end = f"{last.day} {last:%b %Y}"
+	start = f"{first.day} {first:%b}" if first.year == last.year else f"{first.day} {first:%b %Y}"
+	return f"{start} – {end}"
+
+
 def per_job(stage_rows):
 	"""UX-04: stage exception rows grouped into one row per job, in first-seen order.
 
@@ -320,13 +329,13 @@ def executive_snapshot(company, currency, period, now=None):
 				"cash_collected",
 				"received",
 				"cash_drilldown",
-				f"Fictional native Receive Payment Entries posted {start}–{today}; not contract collections.",
+				f"Receipts posted {span(start, today)}. Invoice payments, not contract collections.",
 			),
 			(
 				"overdue_balance",
 				"overdue",
 				"overdue_drilldown",
-				"Fictional submitted invoice outstanding amounts, due before today; after native payment allocation. Not contract arrears.",
+				"Unpaid invoice amounts past their due date. Not contract arrears.",
 			),
 		):
 			metrics[key] = (
@@ -348,7 +357,12 @@ def executive_snapshot(company, currency, period, now=None):
 			"available": True,
 			"value": money(sum((decimal_amount(r["value"]) for r in sales), Decimal(0))),
 			"target": None,
-			"detail": f"Signed {start}–{today}; {len(sales)} fully permitted, consistent submitted contracts, {currency} only; {source.excluded_contracts} readable source contracts excluded for inaccessible/inconsistent unit allocations. Not revenue.",
+			"detail": f"{len(sales)} contracts signed {span(start, today)}, {currency}. Agreed value, not revenue."
+			+ (
+				f" {source.excluded_contracts} left out: unit details incomplete or not visible to you."
+				if source.excluded_contracts
+				else ""
+			),
 			"drilldown": link("sales_value"),
 		}
 	)
@@ -362,7 +376,7 @@ def executive_snapshot(company, currency, period, now=None):
 			"asking_value": money(sum((decimal_amount(r["value"]) for r in units), Decimal(0)))
 			if all(r["value"] is not None for r in units)
 			else None,
-			"detail": "Current, fully permitted units/schemes. Missing or zero price means asking value unverified.",
+			"detail": "Units for sale now. A missing price means the asking value is unconfirmed.",
 			"drilldown": link("available_units"),
 		}
 	)
@@ -374,7 +388,7 @@ def executive_snapshot(company, currency, period, now=None):
 			"available": True,
 			"basis": "gross_schedule",
 			"value": money(sum((decimal_amount(r["value"]) for r in schedules), Decimal(0))),
-			"detail": f"{today + timedelta(days=1)}–{today + timedelta(days=30)} inclusive; {len(schedules)} schedule rows before settlements. Separate undated down payments excluded.",
+			"detail": f"{len(schedules)} installments due {span(today + timedelta(days=1), today + timedelta(days=30))}, before payments. Undated down payments not included.",
 			"expected_receipts": unavailable(_("No approved collection forecast")),
 			"drilldown": link("scheduled_dues"),
 		}
@@ -390,9 +404,11 @@ def executive_snapshot(company, currency, period, now=None):
 		if stages is None
 		else {
 			"available": True,
-			"value": len(stages),
+			# UX-01: the one overdue rule, as on Executive: unfinished and past planned end. Stages
+			# that finished late stay in Needs attention and the evidence report, not in this count.
+			"value": sum(1 for r in source.stages if stage_overdue(r, source.today)),
 			"basis": "recorded_stage_dates",
-			"detail": "Incomplete recorded stages past their planned end on active/on-hold jobs. An approved project baseline is not inferred.",
+			"detail": "Unfinished stages past their planned end on active or paused jobs.",
 			"drilldown": link("stage_exceptions"),
 		}
 	)
@@ -420,7 +436,7 @@ def executive_snapshot(company, currency, period, now=None):
 		)
 	trends = {
 		"available": source.contracts is not None,
-		"period_label": "Last six months; *current month to date. Cash series unavailable.",
+		"period_label": "* Current month, to date. Receipts are not available; signed sales are not revenue.",
 		"months": months,
 		"reason": missing,
 	}
@@ -437,7 +453,7 @@ def executive_snapshot(company, currency, period, now=None):
 				)
 			)
 		trends["period_label"] = (
-			"Last six months; *current month to date. Fictional posted receipts; commercial signed sales are not revenue."
+			"* Current month, to date. Receipts are invoice payments; signed sales are not revenue."
 		)
 
 	exposure = []
@@ -542,7 +558,7 @@ def executive_snapshot(company, currency, period, now=None):
 	return {
 		"available": True,
 		"finance_demo": finance,
-		"period_label": f"Signed sales {start}–{today}; inventory and exceptions are current records.",
+		"period_label": f"Signed sales {span(start, today)}. Units and exceptions are as of now.",
 		"freshness": {
 			"status": "unknown",
 			"label": finance["notice"] + " Native records read now; targets and approved baselines unset."

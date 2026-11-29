@@ -360,7 +360,7 @@ DASHBOARD = {
 	},
 	"payments": {
 		"available": True,
-		"notice": "Fictional staging data from permitted native invoices and payments; not contract collections.",
+		"notice": "From invoices and payments recorded in ERPNext; not contract collections.",
 		"received": "48250.00",
 		"overdue": "7300.00",
 		"collection_rate": 86.4,

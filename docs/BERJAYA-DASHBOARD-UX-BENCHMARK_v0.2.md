@@ -56,11 +56,11 @@ Status values: `Open`, `In progress`, `In review`, `Done`. Update this table in 
 
 | ID | Phase | Lane | Title | Status |
 | --- | --- | --- | --- | --- |
-| UX-01 | 1 | A | One source per measure across Executive and Live | Open |
+| UX-01 | 1 | A | One source per measure across Executive and Live | In review (Live folded by G46; overdue stages one rule on Executive and Home) |
 | UX-02 | 1 | A | Collection rate obeys the period and hides on zero receipts | In review (label states its window; the rate is unchanged) |
 | UX-03 | 1 | A | Latest contracts sorted by signed date | In review |
 | UX-04 | 1 | A | One attention row per job | In review |
-| UX-05 | 1 | A+B | Remove staging/developer wording from user text | In progress (B done v0.1.78; A open) |
+| UX-05 | 1 | A+B | Remove staging/developer wording from user text | In review (server texts rewritten; notes stay short and inline) |
 | UX-06 | 1 | B | Contrast and colour fixes (tiles, Leads donut) | Done (v0.1.77) |
 | UX-07 | 2 | B | `/berjaya` = General Manager role home with figures | Done (v0.1.84, v0.1.86; G46) |
 | UX-08 | 2 | B | One visual style for tiles and charts | Tiles done (v0.1.85); charts open |
