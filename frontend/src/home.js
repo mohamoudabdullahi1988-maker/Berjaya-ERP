@@ -1,0 +1,71 @@
+// The live part of Home (29 Nov 2026, UX-07 first part): headline figures, what needs attention and
+// the six-month trend, all from the server's dashboard answer (api/staff_dashboard.get_dashboard).
+// Nothing is added up here; a figure the server withholds stays "Unavailable", never zero.
+import { pairedMonths } from './dashboard.js'
+
+/** "Good morning, Amina" from the hour of the day and the user's full name. */
+export function greeting(hour, fullName) {
+  const part = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
+  const first = typeof fullName === 'string' ? fullName.trim().split(/\s+/)[0] : ''
+  return first ? `${part}, ${first}` : part
+}
+
+// Management figures, in reading order. Keys are the server's executive.metrics keys.
+export const HEADLINES = [
+  ['sales_value', 'Signed sales', 'money'],
+  ['cash_collected', 'Cash collected', 'money'],
+  ['overdue_balance', 'Overdue balance', 'money', 'alert'],
+  ['due_next_30_days', 'Due in the next 30 days', 'money'],
+  ['available_units', 'Units available', 'count'],
+  ['overdue_milestones', 'Overdue construction milestones', 'count', 'alert'],
+]
+
+/**
+ * The tiles at the top of Home. Management roles get the six executive figures; other staff get
+ * the counts their role can read from the dashboard summary.
+ */
+export function headlineTiles(data) {
+  const executive = data?.executive?.available ? data.executive : null
+  if (executive) {
+    return HEADLINES.map(([key, label, kind, tone]) => {
+      const m = executive.metrics?.[key]
+      const available = m?.available === true
+      return {
+        key, label, kind,
+        value: available ? m.value : null,
+        note: available ? m.detail || '' : m?.reason || 'Not provided by the server.',
+        path: available ? m.drilldown?.path ?? null : null,
+        alert: tone === 'alert' && available && Number(m.value) > 0,
+      }
+    })
+  }
+  const s = data?.summary ?? {}
+  return [
+    { key: 'units_available', label: 'Units available', kind: 'count', value: s.units_available ?? null, note: 'Current inventory' },
+    { key: 'active_reservations', label: 'Active reservations', kind: 'count', value: s.active_reservations ?? null, note: 'Current' },
+    { key: 'confirmed_contracts', label: 'Contracts confirmed', kind: 'count', value: s.confirmed_contracts ?? null, note: 'This month' },
+    { key: 'agreed_contract_value', label: 'Agreed contract value', kind: 'money', value: s.agreed_contract_value ?? null, note: 'This month; commercial value, not revenue' },
+    { key: 'new_leads', label: 'New leads', kind: 'count', value: s.new_leads ?? null, note: 'This month' },
+  ].map((tile) => ({ ...tile, path: null, alert: false }))
+}
+
+/** The first `limit` recorded exceptions, oldest due date first, and how many there are. */
+export function attention(data, limit = 5) {
+  const decisions = data?.executive?.available ? data.executive.decisions : null
+  if (!decisions?.available) return { available: false, total: 0, items: [] }
+  const items = [...(decisions.items ?? [])].sort((a, b) => String(a.due_date ?? '9').localeCompare(String(b.due_date ?? '9')))
+  return { available: true, total: items.length, items: items.slice(0, limit) }
+}
+
+/** Exposure counts worth flagging: available and above zero. */
+export function exposureFlags(data) {
+  const exposure = data?.executive?.available ? data.executive.exposure : null
+  if (!exposure?.available) return []
+  // "Inventory registration age" is a median of days, not a count of records: left out, as on Live.
+  return (exposure.items ?? []).filter((item) => item.available === true && item.kind === 'count' && !/\bage\b/i.test(item.label) && Number(item.value) > 0)
+}
+
+/** The six-month trend, or an empty list when the server has none for this user. */
+export function trend(data) {
+  return data?.executive?.available && data.executive.trends?.available ? pairedMonths(data.executive.trends.months) : []
+}

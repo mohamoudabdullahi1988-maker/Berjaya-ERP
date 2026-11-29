@@ -259,7 +259,7 @@ def main():
 			expect(page).to_have_url(BASE + "/construction/SCJ-2026-00010")
 			check_screen(page, width, "legacy-sample-query", "/build/cost?source=sample", errors, True)
 			page.goto(BASE + "/sample/jobs")
-			expect(page.get_by_role("heading", name="Berjaya Dashboard")).to_be_visible()
+			expect(page.get_by_role("heading", name="Home", exact=True)).to_be_visible()
 			# Each business line's sub-menu: its record screens; the line item itself opens its overview (29 Nov 2026).
 			if width == 1440:
 				page.goto(BASE + "/build/portfolio")

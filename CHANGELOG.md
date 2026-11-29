@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.84 — 29 Nov 2026
+
+- Home is live (UX-07, first part): a greeting and "figures as at" line, the six management figures (signed sales, cash collected, overdue balance, due in 30 days, units available, overdue milestones) or, for other staff, the summary counts their role reads; "Needs attention" with the oldest items first and non-zero exposure flags; and the six-month sales and receipts chart. All figures come from `staff_dashboard.get_dashboard`; a withheld figure shows "Unavailable", never zero. The heading reads "Home". The reports and shortcuts stay below, and the live part hides while a report is open.
+
 ## 0.1.83 — 29 Nov 2026
 
 - The Berjaya menu no longer repeats a "Dashboard" sub-item under Executive, Construction, Real Estate, CRM and Finance: each line's own menu item already opens that page. Design & Engineering and Brokerage stay.
