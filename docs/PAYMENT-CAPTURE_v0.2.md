@@ -51,7 +51,7 @@ The notice is a working record, not money. Balances and statements come only fro
 | P5 | When a waiting notice needs attention | After **1 business day** in Reported. Business days follow the Company's default Holiday List; with none set, every day counts |
 | P6 | Unidentified money as a notice | **No.** Finance handles it in ERPNext |
 | P7 | Receipt wording and layout | **ERPNext's standard Payment Entry print format for now**, until Sidra supplies its own; no wording is invented |
-| P8 | How brokerage payments are recorded | **Siham's answer:** as a sales expense tied to cost of sales. Recorded for the brokerage work; not part of this flow (see G50) |
+| P8 | How brokerage payments are recorded | **Commission Sidra pays** to brokers on its own sales: a sales expense tied to cost of sales (Siham's answer). Fees Sidra earns as a broker are not covered. Not part of this flow (see G50) |
 | P9 | Who confirms signed agreements | The **General Manager** (G48) |
 
 ## 6. Acceptance

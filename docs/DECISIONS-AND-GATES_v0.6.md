@@ -29,7 +29,7 @@ Mohamoud approved the [payment capture spec](PAYMENT-CAPTURE_v0.2.md): Sales rep
 
 This is the first Berjaya code path that creates a Payment Entry. It creates **drafts only**, under the Finance user's own permissions; a voucher is posted only when Finance submits it in ERPNext, as today (G43). CLAUDE.md rule 3 is otherwise unchanged.
 
-**Brokerage (P8):** brokerage payments are recorded as **a sales expense tied to cost of sales**, as Siham answered in the survey. This replaces the open P8 item; the brokerage module ([draft spec](BROKERAGE_v0.1.md), G28) must follow it when built.
+**Brokerage (P8):** **commission Sidra pays** to outside brokers or agents on its own sales is recorded as **a sales expense tied to cost of sales**, as Siham answered in the survey (Mohamoud, 29 Nov 2026). This does **not** cover fees Sidra **earns** when it brokers another owner's plot: that stays as the [draft brokerage spec](BROKERAGE_v0.1.md) and G28 describe, still to be approved. Nothing is built for either until the brokerage spec is approved.
 
 ## Language
 
