@@ -262,6 +262,29 @@ def _evidence_rows(source, metric, start):
 	frappe.throw(_("Unknown executive report metric"))
 
 
+def per_job(stage_rows):
+	"""UX-04: stage exception rows grouped into one row per job, in first-seen order.
+
+	Each keeps the oldest planned date, the first recorded owner, the number of stages and their
+	names; `row_reference` is dropped so the item is identified by the job.
+	"""
+	jobs = {}
+	for r in stage_rows or []:
+		job = jobs.get(r["record"])
+		if job is None:
+			job = jobs[r["record"]] = {**r, "count": 0, "stages": []}
+			job.pop("row_reference", None)
+		job["count"] += 1
+		job["stages"].append(r["note"])
+		if r["date"] < job["date"]:
+			job["date"] = r["date"]
+		if not job.get("owner") and r.get("owner"):
+			job["owner"] = r["owner"]
+	for job in jobs.values():
+		job["note"] = "; ".join(job["stages"])
+	return list(jobs.values())
+
+
 def executive_snapshot(company, currency, period, now=None):
 	if not management_access():
 		return unavailable(_("Management reporting access required"))
@@ -469,14 +492,21 @@ def executive_snapshot(company, currency, period, now=None):
 			"Review the recorded expiry and unit state through the existing permitted workflow.",
 		),
 	):
-		for r in rows[key] or []:
+		# UX-04: one attention item per construction job, not one per overdue stage. The evidence
+		# report (executive_evidence) keeps one row per stage.
+		for r in per_job(rows[key]) if key == "stage_exceptions" else rows[key] or []:
 			decisions.append(
 				{
 					"id": r.get("row_reference") or r["record"],
 					"reference": r["record"],
-					"title": "Review " + r["status"].lower()
+					"title": (
+						"Review 1 stage date exception"
+						if r["count"] == 1
+						else f"Review {r['count']} stage date exceptions"
+					)
 					if key == "stage_exceptions"
 					else "Review reservation past expiry",
+					"stage_count": r["count"] if key == "stage_exceptions" else None,
 					"priority": "attention",
 					"priority_label": "Recorded exception",
 					"impact": {"description": r["note"]},

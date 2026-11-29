@@ -212,6 +212,32 @@ class TestExecutiveDashboard(IntegrationTestCase):
 		self.assertEqual(frappe.db.get_value(job.doctype, job.name, "modified"), before)
 		self.assertEqual(len(self.evidence("stage_exceptions")), 1)
 
+	def test_one_attention_item_per_job_with_its_stage_count(self):
+		# UX-04: a job with two late stages is one item (oldest date first), not two.
+		job = frappe.get_doc(
+			{
+				"doctype": "Sidra Construction Job",
+				"company": self.company,
+				"customer": BUYER,
+				"service_type": "Full Construction",
+				"status": "In Progress",
+				"engineer": GENERAL_MANAGER,
+				"stages": [
+					{"stage_name": "Late walls", "planned_end": "2026-11-04", "completion_pct": 10},
+					{"stage_name": "Late slab", "planned_end": "2026-10-20", "completion_pct": 30},
+				],
+			}
+		).insert(ignore_permissions=True)
+		data = self.dashboard()["executive"]
+		mine = [i for i in data["decisions"]["items"] if i["reference"] == job.name]
+		self.assertEqual(len(mine), 1)
+		self.assertEqual(mine[0]["id"], job.name)
+		self.assertEqual(mine[0]["stage_count"], 2)
+		self.assertEqual(mine[0]["due_date"], "2026-10-20")
+		self.assertEqual(mine[0]["title"], "Review 2 stage date exceptions")
+		self.assertIn("Late walls", mine[0]["impact"]["description"])
+		self.assertEqual(len(self.evidence("stage_exceptions")), 2)  # the evidence keeps every stage
+
 	def test_receipt_and_contract_records_are_not_modified(self):
 		doc = self.contract()
 		before = frappe.db.get_value(
