@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.95 — 29 Nov 2026
+
+- **Phone numbers in +252 form** (decision G49), so the WhatsApp and Call buttons work: a Somaliland mobile number typed as `063…`, `63…`, `252…` or `00252…` is saved as `+25263…` on Contact (and its phone rows), Customer, Lead, Sidra Customer KYC (phone and guarantor) and Sidra Sale Contract (buyer's agent and parties). A number that does not fit (another country, a landline, wrong length) is saved as typed and never blocks saving. A one-time patch converts existing records without changing their modified dates and prints the record and field of each value left for review (never the number). Signed contracts are frozen and keep their numbers as signed; only drafts are converted. Design note `docs/PHONE-NUMBERS_v0.1.md`.
 ## 0.1.94 — 29 Nov 2026
 
 - **Today** page (`/berjaya/today`, in the menu after Home; staff survey, 21 Nov 2026): what this person should act on today, as counts that open the matching list. My tasks; Approvals by approval right (contracts to confirm, quotation discounts, stages to certify, BOQ revisions, variations, inspections, buyer KYC, KYC access requests); Sales (my open leads, reservations and quotations expiring in 3 days, my draft contracts, installments due today); Finance (overdue invoice terms, bank statement lines not yet matched, and the three reports Finance asked for first). Counts the user cannot read are left out, never shown as 0; no amounts are shown. New `api/today.py`; the overdue report's row filter moves to `delivery_dashboard.overdue_term_rows` so both use the same rows. Design note `docs/TODAY-PAGE_v0.1.md`.
