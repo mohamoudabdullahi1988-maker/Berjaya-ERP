@@ -3,6 +3,22 @@
 ## 0.1.95 — 29 Nov 2026
 
 - **Phone numbers in +252 form** (decision G49), so the WhatsApp and Call buttons work: a Somaliland mobile number typed as `063…`, `63…`, `252…` or `00252…` is saved as `+25263…` on Contact (and its phone rows), Customer, Lead, Sidra Customer KYC (phone and guarantor) and Sidra Sale Contract (buyer's agent and parties). A number that does not fit (another country, a landline, wrong length) is saved as typed and never blocks saving. A one-time patch converts existing records without changing their modified dates and prints the record and field of each value left for review (never the number). Signed contracts are frozen and keep their numbers as signed; only drafts are converted. Design note `docs/PHONE-NUMBERS_v0.1.md`.
+## 0.1.94 — 29 Nov 2026
+
+- **Today** page (`/berjaya/today`, in the menu after Home; staff survey, 21 Nov 2026): what this person should act on today, as counts that open the matching list. My tasks; Approvals by approval right (contracts to confirm, quotation discounts, stages to certify, BOQ revisions, variations, inspections, buyer KYC, KYC access requests); Sales (my open leads, reservations and quotations expiring in 3 days, my draft contracts, installments due today); Finance (overdue invoice terms, bank statement lines not yet matched, and the three reports Finance asked for first). Counts the user cannot read are left out, never shown as 0; no amounts are shown. New `api/today.py`; the overdue report's row filter moves to `delivery_dashboard.overdue_term_rows` so both use the same rows. Design note `docs/TODAY-PAGE_v0.1.md`.
+## 0.1.93 — 29 Nov 2026
+
+- **Customer answer card** at the top of the Customer page (staff survey, 21 Nov 2026): every agreement the user can read, as "Plot · contract or job · type · status", with agreed value, remaining balance and last receipt from Finance-verified invoice links (G43), next payment and payments scheduled before today, and house progress with the latest certified stage. Missing figures show a short reason, never zero. **Send on WhatsApp** opens a ready-written message with only the figures that exist, for staff to send by hand; numbers are used only when stored in international form. Sales sees balances through agreements it can read, without Sales Invoice read (decision G51). New `api/customer_card.py`; design note `docs/CUSTOMER-CARD_v0.1.md`.
+## 0.1.92 — 29 Nov 2026
+
+- **Due today** on Collections (staff survey, 21 Nov 2026): installments scheduled today, in the last 7 days or in the next 7 days, each as "Plot · contract · buyer · amount due date", with Open contract, Call and **WhatsApp** buttons. WhatsApp opens a ready-written reminder for staff to send by hand; nothing is sent automatically. Same permission scope as the installment calendar; amounts are scheduled amounts and a passed date is never called unpaid. Numbers are used only when stored in international form. New `api/due_today.py`; design note `docs/DUE-TODAY_v0.1.md`.
+## Docs — 29 Nov 2026
+
+- Record G47 in `docs/DECISIONS-AND-GATES_v0.6.md`: Codex is no longer on the project and Claude Code owns all Berjaya work, split across parallel workers with one branch and PR each. CLAUDE.md, AGENTS.md and README point to it.
+- Record G48 (the General Manager, Eng. Mohamed, confirms signed agreements instead of the Sales Manager, approves receipt corrections and decides brokerage accounting) and G49 (phone numbers stored as +252…). Somali wording deferred.
+- Record G50: Mohamoud approved the payment capture spec, now `docs/PAYMENT-CAPTURE_v0.2.md` (Sales reports, Finance prepares a draft ERPNext Payment Entry and submits it in ERPNext, standard print format for receipts, the General Manager alone cancels linked entries, one business day before a waiting notice needs attention). Commission Sidra pays to brokers on its own sales is recorded as a sales expense tied to cost of sales; fees Sidra earns as a broker are not covered.
+- Record G51: Sales sees the terms, balances and receipts of invoices linked to agreements it can open, without read access to Sales Invoice or Payment Entry.
+- Draft `docs/PAYMENT-CAPTURE_v0.2.md` for approval: Sales reports a payment notice, Finance confirms it by linking its own ERPNext Payment Entry, Sales sends the receipt. Nothing is built until approved; Berjaya posts nothing.
 
 ## 0.1.91 — 29 Nov 2026
 

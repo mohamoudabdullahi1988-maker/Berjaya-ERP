@@ -105,9 +105,17 @@ def visible_agreements(company, invoices):
 	return result
 
 
-def account_statement(doc):
-	can_read_invoices = frappe.has_permission(INVOICE, "read")
-	can_read_receipts = frappe.has_permission(RECEIPT, "read")
+def account_statement(doc, through_agreement=False):
+	"""Verified invoices, balances and allocated receipts of one agreement.
+
+	By default invoices and receipts are read with the user's own Sales Invoice / Payment Entry
+	permissions. With `through_agreement` (decision G51, 29 Nov 2026), the caller has already
+	checked that the user can read `doc`, and the agreement's own verified links are read for it,
+	so Sales sees its customers' balances without Sales Invoice or Payment Entry read.
+	"""
+	can_read_invoices = through_agreement or frappe.has_permission(INVOICE, "read")
+	can_read_receipts = through_agreement or frappe.has_permission(RECEIPT, "read")
+	read = frappe.get_all if through_agreement else frappe.get_list
 	invoices = []
 	if can_read_invoices:
 		names = frappe.get_all(
@@ -116,7 +124,7 @@ def account_statement(doc):
 			pluck="sales_invoice",
 		)
 		if names:
-			invoices = frappe.get_list(
+			invoices = read(
 				INVOICE,
 				filters={
 					"name": ["in", names],
@@ -133,7 +141,7 @@ def account_statement(doc):
 	for row in invoices:
 		if row.party_account_currency:
 			balances[row.party_account_currency].append(row.outstanding_amount)
-	receipts = _receipts(doc, invoices) if invoices and can_read_receipts else []
+	receipts = _receipts(doc, invoices, read) if invoices and can_read_receipts else []
 	return {
 		"can_verify": can_verify(),
 		"can_read_invoices": bool(can_read_invoices),
@@ -152,7 +160,7 @@ def account_statement(doc):
 	}
 
 
-def _receipts(doc, invoices):
+def _receipts(doc, invoices, read=frappe.get_list):
 	allocations = frappe.get_all(
 		"Payment Entry Reference",
 		filters={
@@ -166,7 +174,7 @@ def _receipts(doc, invoices):
 	)
 	if not allocations:
 		return []
-	receipts = frappe.get_list(
+	receipts = read(
 		RECEIPT,
 		filters={
 			"name": ["in", sorted({row.parent for row in allocations})],
