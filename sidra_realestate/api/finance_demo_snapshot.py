@@ -37,7 +37,7 @@ def demo_financials(company, currency, start, today):
 		return None  # Production Finance gate remains closed.
 	missing = {
 		"available": False,
-		"reason": "Fictional finance demo requires complete readable native invoices and payments.",
+		"reason": "Finance figures need complete invoice and payment records that you can read.",
 	}
 	if currency != "USD" or not all(
 		frappe.has_permission(dt, "read") for dt in ("Sales Invoice", "Payment Entry")
@@ -142,7 +142,7 @@ def demo_financials(company, currency, start, today):
 		return {
 			"available": True,
 			"basis": "native_invoice_demo",
-			"notice": "Fictional staging data from permitted native invoices and payments; not contract collections.",
+			"notice": "From invoices and payments recorded in ERPNext; not contract collections.",
 			"received": money(received),
 			"overdue": money(sum((decimal_amount(r.outstanding_amount) for r in overdue), Decimal(0))),
 			"collection_rate": float((cohort - unpaid) / cohort * 100) if cohort else None,

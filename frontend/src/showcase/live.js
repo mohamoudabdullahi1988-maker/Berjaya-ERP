@@ -1,10 +1,15 @@
 // Arrange the live report data returned by the server. An unavailable source keeps its reason.
+import { dateTimeText } from '../format.js'
 import { detailRoute, listRoute } from '../records.js'
 
 export const LIVE_METHOD = '/api/method/sidra_realestate.api.construction_live.get_construction_live'
 
 /** Construction tabs that can show live records. */
 export const LIVE_TABS = { executive: ['overview'], build: ['portfolio', 'schedule', 'cost', 'variations', 'quality'] }
+
+/** Distinct tones for chart segments, in order (UX-06: never one colour for every segment). */
+export const SERIES_TONES = ['sky', 'blue', 'teal', 'amber', 'green', 'purple', 'rose', 'slate']
+export const seriesTone = (i) => SERIES_TONES[i % SERIES_TONES.length]
 
 const num = (value) => (value === null || value === undefined || value === '' ? null : Number(value))
 const sumOf = (rows, key) => {
@@ -39,13 +44,13 @@ function portfolio(data) {
       { label: 'Active', value: rows.filter((r) => ACTIVE.has(r.status)).length, kind: 'count', tone: 'blue', to: list },
       { label: 'Current contract value', value: sumOf(rows, 'current_contract_value'), kind: 'money', tone: 'sky', to: list },
       { label: 'Approved variations', value: sumOf(rows.filter((r) => r.approved_variations !== null), 'approved_variations'), kind: 'money', tone: 'purple', to: list },
-      { label: 'Overdue stages', value: rows.reduce((a, r) => a + r.stages_overdue, 0), kind: 'count', tone: 'rose', to: list },
+      { label: 'Overdue stages', value: rows.reduce((a, r) => a + r.stages_overdue, 0), kind: 'count', tone: 'rose', status: 'alert', to: list },
       { label: 'Average progress', value: withProgress.length ? Math.round(withProgress.reduce((a, r) => a + r.progress, 0) / withProgress.length) : null, kind: 'pct', tone: 'green', to: list },
     ],
     widgets: [
       ...(rows.some((r) => r.contract_value_reason) ? [notice('Contract values pending approval', 'Jobs without an approved quotation have no contract value yet. Open the job, create a quotation, record client acceptance and have the General Manager approve it. Job statuses are shown as recorded.')] : []),
       {
-        type: 'map', title: 'Job sites', span: 4,
+        type: 'map', title: 'Job sites', span: 4, illustrated: true,
         pins: rows.filter((r) => r.point).map((r) => ({ label: jobLabel(r), point: r.point, tone: JOB_TONE[r.status], sub: `${r.status}${r.progress !== null ? ` · ${r.progress}%` : ''}`, to: jobLink(r.name) })),
         empty: 'No job has a recorded location yet.',
       },
@@ -88,7 +93,7 @@ function variations(data) {
     kpis: [
       { label: 'Variation orders', value: rows.length, kind: 'count', tone: 'purple', to: list },
       { label: 'Approved value', value: sumOf(rows.filter((r) => r.status === 'Approved'), 'amount'), kind: 'money', tone: 'green', to: list },
-      { label: 'Awaiting approval (drafts)', value: sumOf(rows.filter((r) => r.status === 'Draft'), 'amount'), kind: 'money', tone: 'amber', to: list },
+      { label: 'Awaiting approval (drafts)', value: sumOf(rows.filter((r) => r.status === 'Draft'), 'amount'), kind: 'money', tone: 'amber', status: 'warn', to: list },
       { label: 'Cancelled', value: rows.filter((r) => r.status === 'Cancelled').length, kind: 'count', tone: 'slate', to: list },
     ],
     widgets: [
@@ -116,8 +121,8 @@ function quality(data) {
     kpis: [
       { label: 'Inspection reports', value: rows.length, kind: 'count', tone: 'blue', to: list },
       { label: 'Pass', value: rows.filter((r) => r.result === 'Pass').length, kind: 'count', tone: 'green', to: list },
-      { label: 'Pass with defects', value: rows.filter((r) => r.result === 'Pass with defects').length, kind: 'count', tone: 'amber', to: list },
-      { label: 'Fail', value: rows.filter((r) => r.result === 'Fail').length, kind: 'count', tone: 'rose', to: list },
+      { label: 'Pass with defects', value: rows.filter((r) => r.result === 'Pass with defects').length, kind: 'count', tone: 'amber', status: 'warn', to: list },
+      { label: 'Fail', value: rows.filter((r) => r.result === 'Fail').length, kind: 'count', tone: 'rose', status: 'alert', to: list },
     ],
     widgets: [
       { type: 'donut', title: 'Results', span: 4, centre: 'reports', kind: 'count', to: list, segments: countSegments(rows, 'result', RESULT_TONE, list) },
@@ -170,7 +175,7 @@ function schedule(data) {
       { label: 'Stages', value: stages.length, kind: 'count', tone: 'blue', to: list },
       { label: 'Completed', value: counts.Completed ?? 0, kind: 'count', tone: 'green', to: list },
       { label: 'In progress', value: stages.filter((st) => st.status === 'In Progress').length, kind: 'count', tone: 'sky', to: list },
-      { label: 'Overdue', value: overdue.length, kind: 'count', tone: 'rose', to: list },
+      { label: 'Overdue', value: overdue.length, kind: 'count', tone: 'rose', status: 'alert', to: list },
       { label: 'Certified', value: stages.filter((st) => st.certified).length, kind: 'count', tone: 'purple', to: list },
     ],
     widgets,
@@ -232,10 +237,10 @@ export const EXECUTIVE_METHOD = '/api/method/sidra_realestate.api.staff_dashboar
 /** Present the server's counts without substituting sample figures or calculating business totals. */
 export function executivePage(data, pageMeta) {
   const summary = data.summary
-  const contractPeriod = ({ this_month: 'this month', last_30_days: 'last 30 days', last_90_days: 'last 90 days' })[data.period] || 'reporting period'
+  const contractPeriod = ({ this_month: 'this month', last_30_days: 'last 30 days', last_90_days: 'last 90 days', last_3_months: 'last 3 months', this_year: 'this year', last_12_months: 'last 12 months' })[data.period] || 'reporting period'
   const tiles = [
-    ['Units available', 'units_available', 'properties', 'green'],
-    ['Active reservations', 'active_reservations', 'reservations', 'blue'],
+    ['Units available now', 'units_available', 'properties', 'green'], // UX-09: current, not period
+    ['Active reservations now', 'active_reservations', 'reservations', 'blue'],
     [`Contracts confirmed (${contractPeriod})`, 'confirmed_contracts', 'contracts', 'purple'],
   ]
   const property = data.property
@@ -246,7 +251,7 @@ export function executivePage(data, pageMeta) {
       : [{ type: 'donut', title: 'Units by status', span: 6, kind: 'count', centre: 'units',
           segments: property.counts.map((row) => ({ label: row.status, value: row.count, tone: UNIT_TONE[row.status] ?? 'blue', to: { name: 'properties' } })) }]
   if (data.dashboard_error) widgets.push(notice('Dashboard summary', data.dashboard_error))
-  widgets.push(notice('Reporting period', `Confirmed contracts are for ${contractPeriod}. Inventory and reservations are current. Snapshot: ${data.as_of || 'unavailable'}.`))
+  widgets.push(notice('Reporting period', `Confirmed contracts are for ${contractPeriod}. Inventory and reservations are current. Figures as at ${data.as_of ? dateTimeText(data.as_of) : 'an unknown time'}.`))
   const kpis = tiles.map(([label, key, route, tone]) => ({ label, value: summary[key] ?? null, kind: 'count', tone,
     to: { name: route === 'reservations' ? listRoute(route) : route } }))
   // The whole business (issue #83): construction and real estate from their own read-only
@@ -271,7 +276,7 @@ export function arrangeExecutiveWidgets(widgets) {
     const index = order.indexOf(widget.title)
     widget.span = index < 0 ? 12 : spans[index]
     if (['Job sites', 'Needs attention'].includes(widget.title)) widget.compact = true
-    if (widget.title === 'Needs attention') widget.note = `${widget.items.length} recorded attention ${widget.items.length === 1 ? 'item' : 'items'} · scroll to review all`
+    if (widget.title === 'Needs attention') widget.note = `${widget.items.length} recorded attention ${widget.items.length === 1 ? 'item' : 'items'}`
     if (widget.title === 'Construction jobs') widget.note = `Showing up to 10 of ${widget.rows.length} jobs. Open the list for all records.`
   }
   widgets.sort((a, b) => {
@@ -293,7 +298,7 @@ export function executiveExtras({ construction, realestate }) {
     else {
       const jobs = c.jobs.rows
       kpis.push({ label: 'Active construction jobs', value: c.jobs.summary?.active_jobs ?? null, kind: 'count', tone: 'sky', to: { name: 'construction' } })
-      kpis.push({ label: 'Overdue construction stages', value: c.jobs.summary?.overdue_stages ?? null, kind: 'count', tone: 'rose', to: { name: 'construction-hub', params: { tab: 'schedule' } } })
+      kpis.push({ label: 'Overdue construction stages', value: c.jobs.summary?.overdue_stages ?? null, kind: 'count', tone: 'rose', status: 'alert', to: { name: 'construction-hub', params: { tab: 'schedule' } } })
       widgets.push({ type: 'map', title: 'Job sites', span: 6, empty: 'No job has a recorded location yet.',
         pins: jobs.filter((r) => r.point).map((r) => ({ label: jobLabel(r), point: r.point, tone: JOB_TONE[r.status], sub: r.status, to: jobLink(r.name) })) })
       widgets.push({ type: 'table', title: 'Construction jobs', span: 12,
@@ -337,7 +342,7 @@ export function executiveExtras({ construction, realestate }) {
     else {
       kpis.push({ label: 'Leads', value: r.leads.total, kind: 'count', tone: 'purple', to: { name: listRoute('leads') } })
       widgets.push({ type: 'donut', title: 'Leads by status', span: 6, centre: 'leads', kind: 'count',
-        segments: Object.entries(r.leads.status_counts).map(([label, value]) => ({ label, value, tone: 'blue', to: { name: listRoute('leads') } })) })
+        segments: Object.entries(r.leads.status_counts).map(([label, value], i) => ({ label, value, tone: seriesTone(i), to: { name: listRoute('leads') } })) })
     }
     if (!r.contracts.available) missing('Sale contracts', r.contracts.reason)
     else {
@@ -406,7 +411,7 @@ function pipeline(data) {
     const list = { name: listRoute('leads') }
     kpis.push({ label: 'Leads', value: l.total, kind: 'count', tone: 'sky', to: list })
     if (l.total) {
-      widgets.push({ type: 'donut', title: 'Leads by status', span: 6, centre: 'leads', kind: 'count', to: list, segments: Object.entries(l.status_counts).map(([label, value], i) => ({ label, value, tone: ['sky', 'blue', 'teal', 'amber', 'green', 'purple', 'slate'][i % 7], to: list })) })
+      widgets.push({ type: 'donut', title: 'Leads by status', span: 6, centre: 'leads', kind: 'count', to: list, segments: Object.entries(l.status_counts).map(([label, value], i) => ({ label, value, tone: seriesTone(i), to: list })) })
       widgets.push({ type: 'hbars', title: 'Where leads come from', span: 6, kind: 'count', series: [{ name: 'Leads', tone: 'purple' }], rows: Object.entries(l.source_counts).map(([label, value]) => ({ label, values: [value], to: list })) })
     } else widgets.push(notice('Leads', `No leads are recorded for ${data.company} yet.`))
   } else widgets.push(notice('Leads', l.reason))
@@ -532,7 +537,7 @@ function designInspection(data) {
   const widgets = []
   if (ir.available) {
     const list = { name: listRoute('inspections') }
-    kpis.push({ label: 'Inspection reports', value: ir.rows.length, kind: 'count', tone: 'blue', to: list }, { label: 'Failed', value: ir.rows.filter((r) => r.result === 'Fail').length, kind: 'count', tone: 'rose', to: list })
+    kpis.push({ label: 'Inspection reports', value: ir.rows.length, kind: 'count', tone: 'blue', to: list }, { label: 'Failed', value: ir.rows.filter((r) => r.result === 'Fail').length, kind: 'count', tone: 'rose', status: 'alert', to: list })
     widgets.push(ir.rows.length ? { type: 'donut', title: 'Report results', span: 4, centre: 'reports', kind: 'count', to: list, segments: countSegments(ir.rows, 'result', RESULT_TONE, list) } : notice('Inspection reports', 'No inspection reports are recorded yet.', 4))
   } else widgets.push(notice('Inspection reports', ir.reason, 4))
   widgets.push(jobs.length
@@ -639,7 +644,7 @@ function crmOverview(data) {
         segments: Object.entries(l.by_channel).map(([label, value], i) => ({ label, value, tone: label === 'Not recorded' ? 'slate' : CHANNEL_TONE[i % CHANNEL_TONE.length], to: leads })) })
       widgets.push({ type: 'bars', title: 'New leads per month', span: 7, kind: 'count', labels: l.months.map((m) => monthText(m.month)), series: [{ name: 'Leads', values: l.months.map((m) => m.count), tone: 'sky' }] })
       widgets.push({ type: 'donut', title: 'Leads by status', span: 5, centre: 'leads', kind: 'count', to: leads,
-        segments: Object.entries(l.by_status).map(([label, value], i) => ({ label, value, tone: ['sky', 'blue', 'teal', 'amber', 'green', 'purple', 'rose', 'slate'][i % 8], to: leads })) })
+        segments: Object.entries(l.by_status).map(([label, value], i) => ({ label, value, tone: seriesTone(i), to: leads })) })
     } else widgets.push(notice('Leads', `No leads are recorded for ${data.company} yet.`))
   } else widgets.push(notice('Leads', l.reason, 6))
   if (o.available) {

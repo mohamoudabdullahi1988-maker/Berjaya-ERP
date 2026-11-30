@@ -212,6 +212,48 @@ class TestExecutiveDashboard(IntegrationTestCase):
 		self.assertEqual(frappe.db.get_value(job.doctype, job.name, "modified"), before)
 		self.assertEqual(len(self.evidence("stage_exceptions")), 1)
 
+	def test_user_facing_text_has_no_developer_wording(self):
+		# UX-05: notes under figures read as business text, with dates as people write them.
+		from sidra_realestate.api.executive_dashboard import span
+
+		self.contract()
+		data = self.dashboard()["executive"]
+		texts = [m.get("detail") or m.get("reason") or "" for m in data["metrics"].values()]
+		texts += [data["period_label"], data["trends"]["period_label"]]
+		banned = ("fictional", "staging", "fully permitted", "receive payment entries", "not inferred", "inaccessible")
+		for text in texts:
+			with self.subTest(text=text):
+				self.assertFalse([w for w in banned if w in text.lower()])
+				self.assertNotRegex(text, r"\d{4}-\d{2}-\d{2}")
+		self.assertEqual(span("2026-11-01", "2026-11-29"), "1 Nov – 29 Nov 2026")
+		self.assertEqual(span("2025-12-30", "2026-01-28"), "30 Dec 2025 – 28 Jan 2026")
+
+	def test_one_attention_item_per_job_with_its_stage_count(self):
+		# UX-04: a job with two late stages is one item (oldest date first), not two.
+		job = frappe.get_doc(
+			{
+				"doctype": "Sidra Construction Job",
+				"company": self.company,
+				"customer": BUYER,
+				"service_type": "Full Construction",
+				"status": "In Progress",
+				"engineer": GENERAL_MANAGER,
+				"stages": [
+					{"stage_name": "Late walls", "planned_end": "2026-11-04", "completion_pct": 10},
+					{"stage_name": "Late slab", "planned_end": "2026-10-20", "completion_pct": 30},
+				],
+			}
+		).insert(ignore_permissions=True)
+		data = self.dashboard()["executive"]
+		mine = [i for i in data["decisions"]["items"] if i["reference"] == job.name]
+		self.assertEqual(len(mine), 1)
+		self.assertEqual(mine[0]["id"], job.name)
+		self.assertEqual(mine[0]["stage_count"], 2)
+		self.assertEqual(mine[0]["due_date"], "2026-10-20")
+		self.assertEqual(mine[0]["title"], "Review 2 stage date exceptions")
+		self.assertIn("Late walls", mine[0]["impact"]["description"])
+		self.assertEqual(len(self.evidence("stage_exceptions")), 2)  # the evidence keeps every stage
+
 	def test_receipt_and_contract_records_are_not_modified(self):
 		doc = self.contract()
 		before = frappe.db.get_value(

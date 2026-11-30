@@ -8,6 +8,7 @@ from frappe.utils import add_days, today
 from sidra_realestate.api.construction_live import get_construction_live
 from sidra_realestate.tests.helpers import (
 	COMPANY,
+	GENERAL_MANAGER,
 	INSPECTOR,
 	OUTSIDER,
 	PROJECT_MANAGER,
@@ -134,9 +135,34 @@ class TestConstructionLive(IntegrationTestCase):
 		rows = data["jobs"]["rows"]
 		self.assertNotIn(other.name, [r["name"] for r in rows])
 		self.assertNotIn(other.stages[0].name, [s["name"] for r in rows for s in r["stage_rows"]])
-		self.assertEqual(data["jobs"]["summary"]["overdue_stages"], sum(r["stages_overdue"] for r in rows))
+		active = ("Contracted", "In Progress", "On Hold")
+		self.assertEqual(
+			data["jobs"]["summary"]["overdue_stages"],
+			sum(r["stages_overdue"] for r in rows if r["status"] in active),  # UX-01: active jobs only
+		)
 		self.assertEqual(
 			data["jobs"]["summary"]["active_jobs"],
 			sum(r["status"] in ("Contracted", "In Progress", "On Hold") for r in rows),
 		)
 		self.assertGreaterEqual(data["inspections"]["failed_count"], 1)
+
+	def test_executive_and_home_count_overdue_stages_the_same_way(self):
+		# UX-01: one rule and one scope for "overdue stages" on Executive and on Home.
+		from sidra_realestate.api.staff_dashboard import get_dashboard
+
+		make_job(
+			status="Cancelled",
+			stages=[{"stage_name": "_Test cancelled late", "planned_end": add_days(today(), -5), "completion_pct": 0}],
+		)
+		make_job(
+			status="In Progress",
+			stages=[
+				{"stage_name": "_Test late at 100", "planned_end": add_days(today(), -5), "completion_pct": 100},
+				{"stage_name": "_Test late open", "planned_end": add_days(today(), -5), "completion_pct": 10},
+			],
+		)
+		with as_user(GENERAL_MANAGER):
+			executive = get_construction_live(COMPANY)["jobs"]["summary"]["overdue_stages"]
+			home = get_dashboard(company=COMPANY)["executive"]["metrics"]["overdue_milestones"]
+		self.assertTrue(home["available"])
+		self.assertEqual(home["value"], executive)

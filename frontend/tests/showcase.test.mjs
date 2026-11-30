@@ -233,6 +233,35 @@ test('Executive shows expiry records, lead statuses and group denial reasons', (
   assert.equal(expiring.to.params.name, 'RES-1')
 })
 
+test('the snapshot time reads as a date and time, not an ISO stamp (UX-05)', () => {
+  const at = (as_of) => executivePage({ ...executiveData, as_of }, MODULES.executive.tabs.overview)
+    .widgets.find((w) => w.title === 'Reporting period').items[0].text
+  assert.match(at('2026-11-28T12:04:22+03:00'), /Figures as at 28 Nov 2026, 12:04\.$/)
+  assert.doesNotMatch(at('2026-11-28T12:04:22+03:00'), /T12|\+03/)
+  assert.match(at(null), /Figures as at an unknown time\.$/)
+})
+
+test('dashboard screens write no staging or developer wording of their own (UX-05)', async () => {
+  const { readFileSync, readdirSync } = await import('node:fs')
+  const src = new URL('../src/', import.meta.url)
+  const files = ['pages/Showcase.vue', 'pages/DeliveryDashboard.vue', 'components/HomeOverview.vue',
+    ...readdirSync(new URL('showcase/', src)).filter((f) => f.endsWith('.js')).map((f) => `showcase/${f}`),
+    ...readdirSync(new URL('showcase/components/', src)).map((f) => `showcase/components/${f}`)]
+  const banned = [/\bfictional\b/i, /\bstaging\b/i, /fully permitted/i, /native Receive Payment/i, /\bnot inferred\b/i, /Snapshot: /]
+  for (const file of files) {
+    const text = readFileSync(new URL(file, src), 'utf8')
+    for (const word of banned) assert.doesNotMatch(text, word, `${file} contains ${word}`)
+  }
+})
+
+test('Leads by status gives each status its own tone (UX-06)', () => {
+  const realestate = structuredClone(RE)
+  realestate.leads = { available: true, total: 9, status_counts: { Open: 4, Replied: 3, Converted: 2 } }
+  const page = executiveExtras({ construction: { data: LIVE }, realestate: { data: realestate } })
+  const tones = page.widgets.find((w) => w.title === 'Leads by status').segments.map((s) => s.tone)
+  assert.equal(new Set(tones).size, 3)
+})
+
 // ---------------------------------------------------------------- live Finance, Design, Subcontractors, Stock
 const { livePageFor, liveMethod } = await import('../src/showcase/live.js')
 test('live Finance, Design, Subcontractors and Stock read their own sources and say why when empty', () => {
@@ -352,14 +381,15 @@ test('dashboard period: presets, custom range, fallbacks, and the range sent to 
   assert.deepEqual(periodFrom({ period: 'custom', from: '2026-07-01', to: '2026-06-30' }, today), { key: 'custom', from: '2025-12-01', to: '2026-11-15' })
   assert.equal(periodFrom({ period: 'nonsense' }, today).key, '12m')
   assert.equal(executivePeriod('month'), 'this_month')
-  assert.equal(executivePeriod('year'), 'last_90_days') // the dashboard's widest period
+  // UX-09: every preset has the same window on the server; a custom range has none.
+  assert.deepEqual(['month', '3m', 'year', '12m', 'custom'].map(executivePeriod), ['this_month', 'last_3_months', 'this_year', 'last_12_months', null])
   assert.equal(periodLabel({ key: 'custom', from: '2026-03-01', to: '2026-06-30' }), '2026-03-01 to 2026-06-30')
 
   const { loadExecutiveSources } = await import('../src/showcase/liveSources.js')
   const calls = []
   await loadExecutiveSources('Synthetic Homes', async (method, params) => { calls.push([method, params]); throw new Error('offline') }, { key: '3m', from: '2026-09-01', to: '2026-11-15' })
   const byMethod = Object.fromEntries(calls.map(([m, p]) => [m.split('.').pop(), p]))
-  assert.equal(byMethod.get_dashboard.period, 'last_90_days')
+  assert.equal(byMethod.get_dashboard.period, 'last_3_months') // the same three months as the other sources
   assert.equal(byMethod.get_construction_live.from_date, '2026-09-01')
   assert.equal(byMethod.get_realestate_live.to_date, '2026-11-15')
 })
@@ -378,4 +408,49 @@ test('Executive live cohorts use complete rows and bounded record cards', async 
   assert.equal(result.find(w => w.title === 'Needs attention').compact, true)
   assert.equal(result.find(w => w.title === 'Job sites').pins.length, 25)
   assert.equal(result.find(w => w.title === 'Job sites').compact, true)
+})
+
+// ---------------------------------------------------------------- UX-15 scroll and touch
+test('compact cards show their first rows and "Show all", not a scroll area of their own (UX-15)', async () => {
+  const { shownItems, COMPACT_ITEMS, COMPACT_PINS } = await import('../src/showcase/compact.js')
+  const rows = Array.from({ length: 60 }, (_, i) => i)
+  assert.equal(shownItems(rows, true, false, COMPACT_ITEMS).length, COMPACT_ITEMS)
+  assert.equal(shownItems(rows, true, true, COMPACT_ITEMS).length, 60)
+  assert.equal(shownItems(rows, false, false, COMPACT_PINS).length, 60)
+  assert.deepEqual(shownItems(undefined, true, false, COMPACT_PINS), [])
+
+  const { readFileSync, readdirSync } = await import('node:fs')
+  const dir = new URL('../src/showcase/components/', import.meta.url)
+  for (const file of readdirSync(dir).filter((f) => f.endsWith('.vue'))) {
+    const css = readFileSync(new URL(file, dir), 'utf8')
+    assert.doesNotMatch(css, /overflow-y:\s*(auto|scroll)|overflow:\s*(auto|scroll)/, `${file} scrolls inside the page`)
+  }
+  for (const file of ['ListCard.vue', 'MapCard.vue', 'DonutCard.vue', 'HBarsCard.vue', 'ReportTable.vue']) {
+    assert.match(readFileSync(new URL(file, dir), 'utf8'), /@media \(max-width: 640px\)[^\n]*min-height: 44px/, `${file} has 44px phone targets`)
+  }
+})
+
+// ---------------------------------------------------------------- UX-08 one tile style
+test('tiles are plain cards; only marked warning figures above zero take a colour (UX-08)', async () => {
+  const { tileState } = await import('../src/showcase/tileState.js')
+  assert.equal(tileState({ tone: 'rose', status: 'alert', value: 3 }), 'alert')
+  assert.equal(tileState({ tone: 'rose', status: 'alert', value: 0 }), 'plain') // nothing overdue: no red
+  assert.equal(tileState({ tone: 'rose', status: 'alert', value: null }), 'plain')
+  assert.equal(tileState({ tone: 'amber', status: 'warn', value: '1250.00' }), 'warn')
+  assert.equal(tileState({ tone: 'amber', value: 12 }), 'plain') // e.g. Active reservations: a tone, not a warning
+  assert.equal(tileState({ tone: 'orange', value: 900 }), 'plain') // e.g. Expenses
+  const { readFileSync } = await import('node:fs')
+  const css = readFileSync(new URL('../src/showcase/components/KpiTile.vue', import.meta.url), 'utf8')
+  assert.doesNotMatch(css, /background: var\(--bj-c-/, 'tiles no longer fill with palette colours')
+  assert.doesNotMatch(css, /color: #fff/)
+})
+
+test('a one-series chart draws in the brand colour; several series keep theirs (UX-08)', async () => {
+  const { chartTone } = await import('../src/showcase/charts.js')
+  const one = [{ name: 'Leads', tone: 'sky' }]
+  assert.equal(chartTone(one, one[0]), 'terracotta')
+  const two = [{ name: 'Income', tone: 'green' }, { name: 'Expenses', tone: 'orange' }]
+  assert.deepEqual(two.map((s) => chartTone(two, s)), ['green', 'orange'])
+  const perBar = [{ name: 'Due', tone: 'sky', colours: ['rose', 'sky'] }]
+  assert.equal(chartTone(perBar, perBar[0]), 'sky') // colours per bar carry meaning
 })

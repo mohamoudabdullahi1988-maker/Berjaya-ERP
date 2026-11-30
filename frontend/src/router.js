@@ -54,7 +54,8 @@ const routes = [
   { path: '/brokerage', name: 'brokerage', component: Showcase, meta: { showcase: 'brokerage' } },
   { path: '/finance-overview', name: 'finance-hub', component: Showcase, meta: { showcase: 'finance' } },
   { path: '/sample/:set', redirect: { name: 'delivery' } },
-  { path: '/dashboard', name: 'dashboard', component: () => import('./pages/Dashboard.vue') },
+  // G46 (29 Nov 2026): the Live dashboard is folded into Executive; old links land there.
+  { path: '/dashboard', name: 'dashboard', redirect: { name: 'executive' } },
   { path: '/properties', name: 'properties', component: () => import('./pages/Properties.vue'), meta: { list: 'units', section: 'properties' } },
   { path: '/customers-section', name: 'customers', redirect: () => firstList('customers') },
   { path: '/sales', name: 'sales', redirect: () => firstList('sales') },

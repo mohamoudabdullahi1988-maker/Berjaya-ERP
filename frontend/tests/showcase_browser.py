@@ -250,14 +250,22 @@ def main():
 					tab_path = path if len(tabs) == 1 else f"{path}/{tab}"
 					check_screen(page, width, f"{key}-{tab}", tab_path, errors, tab in live)
 					screens += 1
+			# The supplied illustration loads on the Construction landing route and retains job links.
+			with page.expect_response(lambda response: "somaliland-infographic" in response.url and response.ok):
+				page.goto(BASE + "/build")
+			sites = page.get_by_role("img", name="Job sites")
+			expect(sites.locator("image")).to_be_visible()
+			sites.locator(".pin").filter(has_text="Berbera Townhouses").locator("circle").last.click()
+			expect(page).to_have_url(BASE + "/construction/SCJ-2026-00010")
 			check_screen(page, width, "legacy-sample-query", "/build/cost?source=sample", errors, True)
 			page.goto(BASE + "/sample/jobs")
-			expect(page.get_by_role("heading", name="Berjaya Dashboard")).to_be_visible()
-			# Each business line's sub-menu: its dashboard and its record screens (15 Nov 2026).
+			expect(page.get_by_role("heading", name="Home", exact=True)).to_be_visible()
+			# Each business line's sub-menu: its record screens; the line item itself opens its overview (29 Nov 2026).
 			if width == 1440:
 				page.goto(BASE + "/build/portfolio")
 				sub = page.locator(".nav__sub")
-				expect(sub.get_by_role("link", name="Dashboard")).to_have_attribute("aria-current", "page")
+				expect(sub.get_by_role("link", name="Dashboard")).to_have_count(0)
+				expect(page.locator(".nav__item--active")).to_contain_text("Construction")
 				for label in ("Jobs", "Variations", "Inspections", "Risk register"):
 					expect(sub.get_by_role("link", name=label, exact=True)).to_be_visible()
 				sub.get_by_role("link", name="Variations").click()

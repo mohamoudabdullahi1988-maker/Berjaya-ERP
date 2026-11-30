@@ -93,7 +93,7 @@ def delivery_dashboard(page):
 	page.route("**/api/method/sidra_realestate.api.delivery_dashboard.*", delivery_api)
 	page.route("**/api/method/sidra_realestate.api.native_reports.*", native_api)
 	page.goto(BASE)
-	expect(page.get_by_role("heading", name="Berjaya Dashboard")).to_be_visible()
+	expect(page.get_by_role("heading", name="Home", exact=True)).to_be_visible()
 	expect(page.get_by_role("link", name="Construction projects")).to_have_attribute("href", "/desk/project")
 	expect(page.get_by_role("link", name="Open ERPNext Desk")).to_have_attribute("href", "/desk")
 	expect(page.get_by_role("link", name="Cashbook & Reconciliation")).to_have_attribute("href", "/berjaya/finance/cashbook")
@@ -125,6 +125,8 @@ def delivery_dashboard(page):
 	page.get_by_role("link", name="Overdue installments").click()
 	expect(page.get_by_role("link", name="SYN-I-1")).to_have_attribute("href", "/desk/sales-invoice/SYN-I-1")
 	expect(page.get_by_role("cell", name="USD 75.00")).to_be_visible()
+	expect(page.get_by_role("columnheader", name="Days overdue")).to_be_visible()  # UX-13
+	expect(page.get_by_role("columnheader", name="Agreement")).to_have_count(0)  # no row has one
 	page.get_by_role("link", name="Supplier balances and payments").click()
 	page.get_by_role("button", name="Run report").click()
 	expect(page.get_by_role("cell", name="240")).to_be_visible()

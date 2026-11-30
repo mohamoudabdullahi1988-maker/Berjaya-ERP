@@ -1,5 +1,72 @@
 # Changelog
 
+## 0.1.91 — 29 Nov 2026
+
+- Charts follow the brand (UX-08, charts): a chart with one series (for example "New leads per month", "Installments scheduled per month") draws in terracotta instead of a random palette colour. Charts with several series, colours per bar, donuts by status and the Gantt keep their colours, because there colour tells things apart.
+
+## 0.1.90 — 29 Nov 2026
+
+- Act on "Needs attention" from Home (UX-12): each item shows who has it (its assignees, else the engineer) and offers Assign (ERPNext's own assignment, with a ToDo and notification, only to staff who can already open the record), Snooze (hidden from your Home until a date, at most 90 days) and Resolve (closes the assignment; the item leaves only when the job or reservation is actually updated). New `api/attention.py`; no business record is changed.
+
+## 0.1.89 — 29 Nov 2026
+
+- One period for the whole Executive page (UX-09): This month, Last 3 months, This year and Last 12 months now drive the headline tiles too, instead of capping them at 90 days ("Last 3 months" used to send "last 90 days"). The dashboard and its evidence report accept `last_3_months`, `this_year` and `last_12_months` with the picker's exact windows. Current figures are labelled "now"; a custom range keeps the last 12 months for the headline tiles and says so.
+
+## 0.1.88 — 29 Nov 2026
+
+- Plain wording for the notes under the management figures (UX-05, server part): no more "fictional", "staging", "fully permitted" or "native Receive Payment Entries"; short business notes keep the caveats ("Agreed value, not revenue"), with dates written as "1 Nov – 29 Nov 2026".
+- Executive and Home count overdue construction stages the same way (UX-01): unfinished and past the planned end, on active jobs only. Stages that finished late stay in Needs attention.
+
+## 0.1.87 — 29 Nov 2026
+
+- Server-side dashboard fixes from the UX benchmark (lane A, now Claude Code's): sale contracts are listed by newest signing, drafts after, instead of last modified (UX-03); "Needs attention" shows one item per construction job with its number of late stages and oldest date, and Home shows the server's total rather than the ten items it receives (UX-04); the Finance collection-rate tile says it covers every invoice due to date (UX-02, rate unchanged); Overdue installments adds Days overdue and hides Agreement and Term when no row has them (UX-13).
+
+## 0.1.86 — 29 Nov 2026
+
+- Fold the Live dashboard into Executive (decision G46, UX-07): "Live dashboard" leaves the Executive menu and `/berjaya/dashboard` opens Executive; Home carries the headline figures and what needs attention, and its "See all" opens Executive. The old page is removed; the dashboard server method is unchanged.
+
+## 0.1.85 — 29 Nov 2026
+
+- One tile style across the workspaces (UX-08): Executive, Construction, Real Estate, CRM and Finance tiles are white cards with dark figures and the terracotta brand edge, as on Home, instead of eight bright fills. Colour now only warns: overdue and failed figures above zero show red, defects and drafts awaiting approval amber; at zero they stay plain.
+
+## 0.1.84 — 29 Nov 2026
+
+- Home is live (UX-07, first part): a greeting and "figures as at" line, the six management figures (signed sales, cash collected, overdue balance, due in 30 days, units available, overdue milestones) or, for other staff, the summary counts their role reads; "Needs attention" with the oldest items first and non-zero exposure flags; and the six-month sales and receipts chart. All figures come from `staff_dashboard.get_dashboard`; a withheld figure shows "Unavailable", never zero. The heading reads "Home". The reports and shortcuts stay below, and the live part hides while a report is open.
+
+## 0.1.83 — 29 Nov 2026
+
+- The Berjaya menu no longer repeats a "Dashboard" sub-item under Executive, Construction, Real Estate, CRM and Finance: each line's own menu item already opens that page. Design & Engineering and Brokerage stay.
+
+## 0.1.82 — 28 Nov 2026
+
+- The top menu item that opens the Berjaya landing page (G36) is named "Home", with a house icon, instead of "Dashboard"; each business line keeps its own "Dashboard" entry.
+
+## 0.1.81 — 28 Nov 2026
+
+- Live dashboard "Last six months" shows signed sales and receipts as paired monthly bars on one scale (UX-14); before, each series was scaled to its own largest month, so the two bars of a month could not be compared. The current month is hatched and labelled "to date"; a missing figure has no bar and reads "Unavailable".
+
+## 0.1.80 — 28 Nov 2026
+
+- Use the supplied Somaliland infographic on the Construction portfolio map, with clickable job pins positioned from recorded coordinates.
+
+## 0.1.79 — 28 Nov 2026
+
+- Dashboard cards no longer scroll inside the page (UX-15): Executive "Needs attention" and the job-site list under the map show their first rows and a "Show all" button. On phones every dashboard link row and button is at least 44px tall.
+
+## 0.1.78 — 28 Nov 2026
+
+- Executive shows its snapshot time as "Figures as at 28 Nov 2026, 12:04" instead of an ISO stamp (UX-05, client part). A test keeps the dashboard screens free of staging and developer wording of their own; the wording the server returns is UX-05 lane A.
+
+## 0.1.77 — 28 Nov 2026
+
+- Tile and chart colours meet WCAG AA 4.5:1 with their text (UX-06): sky, teal, green, orange, rose and slate darkened slightly in `frontend/src/tokens.css`; `tests/contrast.test.mjs` checks every tile, chip and state pair. "Leads by status" donuts give each status its own colour (`seriesTone`) instead of one blue for all.
+
+- Docs: add `docs/BERJAYA-DASHBOARD-UX-BENCHMARK_v0.2.md`, the dashboard UI/UX benchmark (49.5/100 against Odoo, NetSuite, Dynamics 365 Business Central and Frappe CRM) with work items UX-01 to UX-15 in a server lane and a client lane. Moved from the retired `sidra-erp` repository. No code change.
+
+## 0.1.76 — 28 Nov 2026
+
+- General Management reads ERPNext Projects and Tasks in Desk (decision G45, closing gap 3 of the Desk data audit), added on migrate like the G44 grants; no create or edit.
+
 ## 0.1.75 — 26 Nov 2026
 
 - Desk access to native records (decision G44), added on migrate without removing ERPNext's own rules: Finance Review reads Quotations, Sales Orders, Projects, Tasks and Assets; General Management and Project Staff read the Assets register; Project Staff raise and submit Material Requests and read Warehouses and Items. ERPNext Quotations and Sales Orders are only made as copies of Sidra records; one made by hand is refused.
@@ -26,11 +93,6 @@
 - Use live report sources in the shared Berjaya workspaces and isolate fictional funding data in Investment.
 - Open workflow in a window on saved transactions and provide an ERPNext Desk link in the shared header.
 - Link mapped construction jobs directly to their native ERPNext Project for users with Projects access.
-
-## Deploy scripts — 25 Nov 2026
-
-- `deploy/berjaya-deploy_v0.3.sh`: deploys from the Berjaya-ERP repository (the app needs a git remote pointing at it; the script prints the command to add one).
-- `deploy/berjaya-switch-repo_v0.1.sh`: one-time move of the test server from the sidra-erp checkout to Berjaya-ERP `develop`. It stops if the server runs sidra-erp commits that Berjaya-ERP did not copy, takes a backup, keeps the old commit as a branch, then runs the v0.3 deploy.
 
 ## 0.1.69 — 25 Nov 2026
 

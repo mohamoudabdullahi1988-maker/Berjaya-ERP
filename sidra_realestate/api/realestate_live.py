@@ -19,6 +19,7 @@ from frappe.utils import add_days, add_months, getdate, nowdate
 from sidra_realestate.api.live_period import block, period, within
 from sidra_realestate.api.location_geometry import extract_point
 from sidra_realestate.api.staff_dashboard import _staff_only, total
+from sidra_realestate.services.contract_order import signed_first
 
 UNIT = "Sidra Unit"
 CONTRACT = "Sidra Sale Contract"
@@ -156,9 +157,10 @@ def _contracts(company):
 			"installments",
 			"currency",
 		],
-		order_by="modified desc",
+		order_by="signed_on desc, name desc",
 		limit_page_length=0,
 	)
+	rows = signed_first(rows)  # UX-03: newest signing first, drafts after, not last modified
 	return {
 		"available": True,
 		"reason": None,

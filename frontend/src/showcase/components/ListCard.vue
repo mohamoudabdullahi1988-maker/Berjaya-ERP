@@ -1,15 +1,21 @@
 <script setup>
+import { computed, ref } from 'vue'
 import Card from './Card.vue'
 import { linkTo } from '../link'
+import { COMPACT_ITEMS, shownItems } from '../compact'
 
-defineProps({ widget: { type: Object, required: true } })
+const props = defineProps({ widget: { type: Object, required: true } })
 const ICON = { red: 'lucide-octagon-alert', rose: 'lucide-octagon-alert', amber: 'lucide-triangle-alert', blue: 'lucide-info' }
+// UX-15: a compact card shows its first items and a "Show all" button, never a scroll area of its own.
+const expanded = ref(false)
+const items = computed(() => shownItems(props.widget.items, props.widget.compact, expanded.value, COMPACT_ITEMS))
+const hidden = computed(() => props.widget.items.length - items.value.length)
 </script>
 
 <template>
   <Card :title="widget.title" :note="widget.note">
-    <ul class="items" :class="{ 'items--compact': widget.compact }" :tabindex="widget.compact ? 0 : undefined" :aria-label="widget.compact ? widget.title : undefined">
-      <li v-for="item in widget.items" :key="item.text">
+    <ul class="items">
+      <li v-for="item in items" :key="item.text">
         <component :is="item.to ? 'RouterLink' : 'div'" :to="linkTo(item.to) ?? undefined" class="item" :class="'item--' + item.tone">
           <span class="item__icon" :class="ICON[item.tone]" aria-hidden="true" />
           <span>{{ item.text }}</span>
@@ -17,6 +23,9 @@ const ICON = { red: 'lucide-octagon-alert', rose: 'lucide-octagon-alert', amber:
         </component>
       </li>
     </ul>
+    <button v-if="widget.compact && (hidden > 0 || expanded)" type="button" class="more" :aria-expanded="expanded" @click="expanded = !expanded">
+      {{ expanded ? 'Show fewer' : `Show all ${widget.items.length}` }}
+    </button>
   </Card>
 </template>
 
@@ -32,8 +41,7 @@ const ICON = { red: 'lucide-octagon-alert', rose: 'lucide-octagon-alert', amber:
 .item--amber .item__icon { color: var(--bj-c-orange); }
 .item--blue { border-color: var(--bj-c-blue); }
 .item--blue .item__icon { color: var(--bj-c-blue); }
-</style>
-
-<style scoped>
-.items--compact { max-height: 360px; overflow-y: auto; overscroll-behavior-y: contain; padding-right: 4px; }
+.more { margin-top: 8px; padding: 6px 10px; border: 1px solid var(--bj-line); border-radius: 8px; background: var(--bj-card); color: var(--bj-terracotta); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.more:hover { background: var(--bj-terracotta-tint); }
+@media (max-width: 640px) { .item, .more { min-height: 44px; } .more { width: 100%; } }
 </style>

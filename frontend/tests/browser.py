@@ -360,7 +360,7 @@ DASHBOARD = {
 	},
 	"payments": {
 		"available": True,
-		"notice": "Fictional staging data from permitted native invoices and payments; not contract collections.",
+		"notice": "From invoices and payments recorded in ERPNext; not contract collections.",
 		"received": "48250.00",
 		"overdue": "7300.00",
 		"collection_rate": 86.4,
@@ -819,15 +819,10 @@ def finance(page):
 
 
 def dashboard(page):
-	expect(page.get_by_role("heading", name="Dashboard")).to_be_visible()
-	expect(page.get_by_text("USD 34,000.00").first).to_be_visible()
-	expect(page.get_by_text("Commercial value, not revenue")).to_be_visible()
-	expect(page.get_by_text("Your role cannot read lead activity.")).to_be_visible()
-	expect(page.get_by_text("Payments are not recorded in ERPNext yet.").first).to_be_visible()
-	expect(page.locator("dd", has_text="Unavailable")).to_have_count(1)  # the null 31-60 day bucket
-	expect(page.get_by_role("link", name="SYN-2026-00055")).to_be_visible()
-	# The live dashboard belongs to the Executive menu item (business-line menu, 14 Nov 2026).
-	expect(page.locator(".nav__item--active", has_text="Executive")).to_have_count(1)
+	# G46 (29 Nov 2026): the Live dashboard is folded into Executive; its old address lands there.
+	expect(page).to_have_url(re.compile(r"/executive$"))
+	expect(page.get_by_role("heading", name="Executive overview")).to_be_visible()
+	expect(page.get_by_role("link", name="Live dashboard")).to_have_count(0)
 
 
 def executive(page):

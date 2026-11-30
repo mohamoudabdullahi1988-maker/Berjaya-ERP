@@ -13,7 +13,7 @@ const ICONS = {
 }
 
 const LINES = [
-  { key: 'delivery', label: 'Dashboard', icon: 'lucide-layout-dashboard', also: [] },
+  { key: 'delivery', label: 'Home', icon: 'lucide-house', also: [] }, // the G36 landing page; each line keeps its own "Dashboard"
   { key: 'executive', label: 'Executive', icon: 'lucide-gauge', also: ['dashboard'] },
   { key: 'construction-hub', label: 'Construction', icon: 'lucide-hard-hat', also: ['construction', 'design'] },
   { key: 'realestate', label: 'Real Estate', icon: 'lucide-building-2', also: ['brokerage', 'properties', 'sales', 'contracts', 'collections'] },
@@ -24,18 +24,19 @@ const SHARED = ['customers', 'finance', 'setup']
 // live ledger screen is one click away from it.
 const SHARED_ROUTE = { customers: { key: 'crm-hub', also: ['customers'] }, finance: { key: 'finance-hub', also: ['finance', 'cashbook'] } }
 
-// Each business line's sub-menu (Mohamoud, 15 Nov 2026): its dashboard, then the record screens
-// of its transactions. A record list shows only when the server lets this user read it; a page of
-// its own (Units, Contracts, ...) only when its section is open to the user.
+// Each business line's sub-menu (Mohamoud, 15 Nov 2026): the record screens of its transactions.
+// The line's own menu item opens its overview, so the sub-menu does not repeat it as "Dashboard"
+// (Mohamoud, 29 Nov 2026). A record list shows only when the server lets this user read it; a
+// page of its own (Units, Contracts, ...) only when its section is open to the user.
 const list = (key) => ({ key, label: RECORDS[key].title, to: { name: listRoute(key) }, show: () => canRead(key) })
 const page = (name, label, section = name) => ({ key: name, label, to: { name }, show: () => canOpen(section) })
-const DASHBOARD = (name, label = 'Dashboard') => ({ key: name, label, to: { name }, show: () => true })
+const linePage = (name, label) => ({ key: name, label, to: { name }, show: () => true })
 const CHILDREN = {
-  executive: [DASHBOARD('executive'), page('dashboard', 'Live dashboard')],
-  'construction-hub': [DASHBOARD('construction-hub'), { ...page('construction', 'Jobs'), list: 'jobs' }, list('construction_quotations'), list('boq_revisions'), list('variations'), list('inspections'), list('risks'), DASHBOARD('design', 'Design & Engineering'), list('design_jobs')],
-  realestate: [DASHBOARD('realestate'), { ...page('properties', 'Units'), list: 'units' }, list('reservations'), list('sale_quotations'), { ...page('contracts', 'Land Contracts'), list: 'contracts' }, list('title_transfers'), page('collections', 'Collections'), DASHBOARD('brokerage', 'Brokerage')],
-  'crm-hub': [DASHBOARD('crm-hub'), list('leads'), list('opportunities'), list('customers'), list('contacts'), list('addresses'), list('kyc')],
-  'finance-hub': [DASHBOARD('finance-hub'), page('finance', 'Ledger and invoices'), page('cashbook', 'Cashbook & Reconciliation')],
+  executive: [], // G46: the Live dashboard is folded into Executive
+  'construction-hub': [{ ...page('construction', 'Jobs'), list: 'jobs' }, list('construction_quotations'), list('boq_revisions'), list('variations'), list('inspections'), list('risks'), linePage('design', 'Design & Engineering'), list('design_jobs')],
+  realestate: [{ ...page('properties', 'Units'), list: 'units' }, list('reservations'), list('sale_quotations'), { ...page('contracts', 'Land Contracts'), list: 'contracts' }, list('title_transfers'), page('collections', 'Collections'), linePage('brokerage', 'Brokerage')],
+  'crm-hub': [list('leads'), list('opportunities'), list('customers'), list('contacts'), list('addresses'), list('kyc')],
+  'finance-hub': [page('finance', 'Ledger and invoices'), page('cashbook', 'Cashbook & Reconciliation')],
   setup: [list('profiles'), list('clauses'), list('imports'), list('contract_settings')],
 }
 const children = (key) => (CHILDREN[key] ?? []).filter((child) => child.show())
@@ -93,7 +94,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             <span class="nav__icon" :class="item.icon" aria-hidden="true" />
             <span class="nav__label">{{ item.label }}</span>
           </RouterLink>
-          <!-- Sub-menu of the open business line: its dashboard and its transactions. -->
+          <!-- Sub-menu of the open business line: its transactions and related pages. -->
           <div v-if="activeSection === item.key && !navCollapsed && children(item.key).length" class="nav__sub" :aria-label="item.label + ' screens'" role="group">
             <RouterLink
               v-for="child in children(item.key)"
