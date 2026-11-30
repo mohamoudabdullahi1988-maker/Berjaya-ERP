@@ -41,7 +41,7 @@ Decision recorded 28 Nov 2026 (Mohamoud): **General Manager is the first role ho
 
 ## 3. Ownership (parallel-safe)
 
-The v0.5 work split gives Codex the Berjaya dashboard, report queries and transaction shortcuts. On 28 Nov 2026 Mohamoud asked for this list to be worked by both Claude Code and Codex, so it is split into two lanes that touch different files. If Mohamoud reassigns, change this table. **29 Nov 2026: Codex is no longer on the project; Mohamoud asked Claude Code to take lane A too.**
+The v0.5 work split gives Codex the Berjaya dashboard, report queries and transaction shortcuts. On 28 Nov 2026 Mohamoud asked for this list to be worked by both Claude Code and Codex, so it is split into two lanes that touch different files. If Mohamoud reassigns, change this table. **29 Nov 2026: Codex is no longer on the project; Mohamoud asked Claude Code to take lane A too (decision G47, [v0.6](DECISIONS-AND-GATES_v0.6.md)).**
 
 | Lane | Owner | Files |
 | --- | --- | --- |
