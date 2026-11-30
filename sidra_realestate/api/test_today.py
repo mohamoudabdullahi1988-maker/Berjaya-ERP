@@ -90,14 +90,15 @@ class TestToday(IntegrationTestCase):
 
 		with as_user(SALES_MANAGER):
 			manager = _items(_panels(get_today(company=COMPANY))["approvals"])
-		self.assertLessEqual({"contracts", "discounts", "kyc"}, set(manager))
+		self.assertLessEqual({"discounts", "kyc"}, set(manager))
+		self.assertNotIn("contracts", manager, "G48: the General Manager confirms contracts")
 		self.assertNotIn("kyc_access", manager, "KYC access is decided by the General Manager")
 
 		with as_user(GENERAL_MANAGER):
 			gm = _panels(get_today(company=COMPANY))
 		self.assertIn("kyc_access", _items(gm["approvals"]))
 		self.assertIn("discounts", _items(gm["approvals"]))
-		self.assertNotIn("contracts", _items(gm["approvals"]), "the General Manager only reads contracts")
+		self.assertIn("contracts", _items(gm["approvals"]), "G48: the General Manager confirms contracts")
 		self.assertNotIn("sales", gm)
 
 	def test_unreadable_counts_are_left_out_not_zero(self):

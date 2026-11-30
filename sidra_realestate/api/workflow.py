@@ -22,7 +22,8 @@ Stage evidence (approved by Mohamoud, 13 Nov 2026):
 3. External agreement attached - `signed_copy` and its own private File on that field.
 4. Installment schedule validated - rows, down payment mode (D1) and the difference between
    the schedule total and the amount due against the tolerance (D3).
-5. Terms approval (Sales Manager) - decision D7: `terms_approved_by`, `terms_approved_on`.
+5. Terms approval (General Manager) - decision D7 as amended by G48 (29 Nov 2026): the
+   Sidra General Manager confirms; `terms_approved_by`, `terms_approved_on`.
    There is no separate Finance approval in the system.
 6. Registration finalized - the contract is submitted and its external reference is reserved.
 
@@ -49,7 +50,8 @@ STATES = (COMPLETED, CURRENT, BLOCKED, PENDING)
 UNAVAILABLE = "unavailable"
 
 EXTERNAL_REGISTRATION = "external_contract_registration"
-APPROVER_ROLE = "Sidra Sales Manager"  # decision D7
+APPROVER_ROLE = "Sidra General Manager"  # decision D7 as amended by G48
+KYC_VERIFIER_ROLE = "Sidra Sales Manager"  # SAL-07 / decision G12 (unchanged by G48)
 MONEY_FIELDS = ("agreed_price", "down_payment", "schedule_total", "amount_due", "schedule_difference")
 
 OK, WAITING, STOPPED = "ok", "waiting", "stopped"
@@ -289,7 +291,8 @@ def check_schedule(doc):
 
 
 def check_approval(doc):
-	"""Stage 5. Decision D7: the Sales Manager's confirmation is the approval of the terms."""
+	"""Stage 5. Decision D7 as amended by G48: the General Manager's confirmation is the approval
+	of the terms."""
 	if doc.docstatus == 1:
 		return Check(
 			detail=_("Terms approved at confirmation."),
@@ -379,7 +382,7 @@ PROCESSES = {
 		("property_allocation", "Property allocation checked", check_allocation),
 		("agreement_attached", "External agreement attached", check_agreement),
 		("schedule_validated", "Installment schedule validated", check_schedule),
-		("terms_approval", "Terms approval (Sales Manager)", check_approval),
+		("terms_approval", "Terms approval (General Manager)", check_approval),
 		("registration_finalized", "Registration finalized", check_registration),
 	),
 }
@@ -494,7 +497,7 @@ def _may(action, doc, found):
 	if action == "create_kyc":
 		return bool(frappe.has_permission("Sidra Customer KYC", "create"))
 	if action == "verify_kyc":
-		return APPROVER_ROLE in frappe.get_roles() and bool(
+		return KYC_VERIFIER_ROLE in frappe.get_roles() and bool(
 			frappe.has_permission("Sidra Customer KYC", "write", doc=found.extra.get("kyc"))
 		)
 	return False

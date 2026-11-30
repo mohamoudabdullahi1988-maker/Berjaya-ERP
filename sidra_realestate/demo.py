@@ -158,7 +158,8 @@ def _months(n, amount, year, month, day):
 def _registered_contracts(company) -> dict:
 	"""Registered (External) contracts for the contract capture demonstration (CONTRACT-CAPTURE_v0.3 §6.5).
 
-	Confirmed as the demo Sales Manager, so the approval record (D7) shows a real approver.
+	Confirmed as the demo General Manager, so the approval record (D7 as amended by G48) shows
+	the role that confirms.
 	"""
 	b_terms = {
 		"penalty_type": "Fixed After Notice",
@@ -231,10 +232,10 @@ def _registered_contracts(company) -> dict:
 		),
 	]
 	out = {}
-	manager = "demo.manager@example.com"
+	approver = "demo.gm@example.com"  # D7 as amended by G48
 	for reference, customer, units, price, signed_on, schedule, extra, confirm in specs:
 		out[reference] = _registered(
-			reference, company, customer, units, price, signed_on, schedule, extra, confirm, manager
+			reference, company, customer, units, price, signed_on, schedule, extra, confirm, approver
 		)
 	# D5: an older contract with no witnesses or notary
 	out["EXT-DEMO-0006"] = _registered(
@@ -247,12 +248,12 @@ def _registered_contracts(company) -> dict:
 		_months(11, 500, 2024, 7, 5),
 		{"terms_summary": "Older contract: no witnesses or notary recorded (D5)."},
 		True,
-		manager,
+		approver,
 	)
 	return out
 
 
-def _registered(reference, company, customer, units, price, signed_on, schedule, extra, confirm, manager):
+def _registered(reference, company, customer, units, price, signed_on, schedule, extra, confirm, approver):
 	existing = frappe.db.get_value("Sidra Sale Contract", {"external_reference": reference}, "name")
 	if existing:
 		return existing
@@ -286,7 +287,7 @@ def _registered(reference, company, customer, units, price, signed_on, schedule,
 	doc.save(ignore_permissions=True)
 	if confirm:
 		previous = frappe.session.user
-		frappe.set_user(manager)
+		frappe.set_user(approver)
 		try:
 			frappe.get_doc("Sidra Sale Contract", doc.name).submit()
 		finally:

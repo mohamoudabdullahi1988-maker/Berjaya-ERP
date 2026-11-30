@@ -131,7 +131,7 @@ LABELS = [
 	("property_allocation", "Property allocation checked"),
 	("agreement_attached", "External agreement attached"),
 	("schedule_validated", "Installment schedule validated"),
-	("terms_approval", "Terms approval (Sales Manager)"),
+	("terms_approval", "Terms approval (General Manager)"),
 	("registration_finalized", "Registration finalized"),
 ]
 BLOCK_REASON = (

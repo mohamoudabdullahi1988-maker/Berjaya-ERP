@@ -33,7 +33,7 @@ export function actionWords(key) {
   return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
-/** A stage waiting on a person says who, e.g. "Awaiting Sidra Sales Manager". */
+/** A stage waiting on a person says who, e.g. "Awaiting Sidra General Manager". */
 export function awaiting(stage) {
   return stageKind(stage) === 'current' && stage.responsible ? `Awaiting ${stage.responsible}` : null
 }

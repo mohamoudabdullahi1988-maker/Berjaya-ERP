@@ -12,7 +12,7 @@ only decides which fields the interface may set and adds the checks a second scr
 - `attach_registration_copy` puts an uploaded File on the draft's Signed Copy field, after
   checking it is this contract's own private file.
 - `confirm_registration` submits the draft. Only a user with submit permission (the Sidra
-  Sales Manager, decision D7) can. The controller's confirmation gate runs unchanged.
+  General Manager, decision D7 as amended by G48) can. The controller's confirmation gate runs unchanged.
 
 Safeguards for a second interface:
 - **Stale edits are refused.** Each change carries the `modified` value the user loaded; if the
@@ -149,7 +149,8 @@ def attach_registration_copy(contract: str, file_url: str, expected_modified: st
 def confirm_registration(
 	contract: str, expected_modified: str | None = None, acknowledge_difference: int = 0
 ) -> dict:
-	"""Confirm (submit) a draft registered contract: decision D7, the Sales Manager's approval."""
+	"""Confirm (submit) a draft registered contract: decision D7 as amended by G48, the General
+	Manager's approval."""
 	doc = _locked(contract)
 	doc.check_permission("read")
 	if doc.docstatus == 1:

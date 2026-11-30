@@ -2,8 +2,9 @@
 """Import live contracts and their schedules from a spreadsheet (decision G5; D8; CC-01, CC-05).
 
 Each contract in the file becomes a draft registered (External) Sidra Sale Contract with its
-own schedule. Nothing is confirmed: confirmation still needs the original signed document and a
-Sales Manager (D5, D7). Payments made to date are not imported (D8).
+own schedule. Nothing is confirmed: confirmation still needs the original signed document and
+the General Manager (D5; D7 as amended by G48). Sales Managers import and prepare the drafts.
+Payments made to date are not imported (D8).
 
 Validate runs the whole import, with every contract check, and then rolls it back. Import does
 the same and keeps the result only if every contract is valid (all or nothing). A reference

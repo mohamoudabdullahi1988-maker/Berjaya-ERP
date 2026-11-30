@@ -18,7 +18,6 @@ from sidra_realestate.tests.helpers import (
 	OTHER_SALES_MANAGER,
 	OUTSIDER,
 	PROJECT_MANAGER,
-	SALES_MANAGER,
 	SALES_USER,
 	as_user,
 	attach_signed_copy,
@@ -189,7 +188,7 @@ class TestSidraCustomerKYC(IntegrationTestCase):
 			}
 		).insert(ignore_permissions=True)
 		attach_signed_copy(doc)
-		with as_user(SALES_MANAGER):
+		with as_user(GENERAL_MANAGER):  # the confirmer (D7 as amended by G48)
 			doc = frappe.get_doc("Sidra Sale Contract", doc.name)
 			doc.submit()
 		self.assertEqual(doc.docstatus, 1)

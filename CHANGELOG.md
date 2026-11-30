@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.96 — 29 Nov 2026
+
+- **The General Manager confirms sale contracts** (decision G48 amends D7): confirming (submitting) a generated, registered or imported contract moves from the Sidra Sales Manager to the Sidra General Manager, who gets read, write and submit on Sidra Sale Contract; the Sales Manager keeps preparing drafts. The checks before confirmation, the `terms_approved_by` / `terms_approved_on` record and the frozen terms snapshot are unchanged. The contract timeline's stage 5 reads "Terms approval (General Manager)". KYC verification, discount approval and the title transfer's second Sales Manager check stay with the Sales Manager. A patch moves the right on sites with customised contract permissions; demo contracts are confirmed as the demo General Manager. Notes: `docs/G48-CONFIRMATION_v0.1.md`.
 ## 0.1.95 — 29 Nov 2026
 
 - **Phone numbers in +252 form** (decision G49), so the WhatsApp and Call buttons work: a Somaliland mobile number typed as `063…`, `63…`, `252…` or `00252…` is saved as `+25263…` on Contact (and its phone rows), Customer, Lead, Sidra Customer KYC (phone and guarantor) and Sidra Sale Contract (buyer's agent and parties). A number that does not fit (another country, a landline, wrong length) is saved as typed and never blocks saving. A one-time patch converts existing records without changing their modified dates and prints the record and field of each value left for review (never the number). Signed contracts are frozen and keep their numbers as signed; only drafts are converted. Design note `docs/PHONE-NUMBERS_v0.1.md`.
