@@ -1041,6 +1041,9 @@ def main():
 		page.add_init_script("window.berjaya_boot = " + json.dumps(BOOT))
 		page.goto(BASE + "/investment")
 		expect(page.get_by_role("link", name="Open ERPNext Desk")).to_be_visible()
+		# UX-11: on a phone Desk is an icon and the Berjaya wordmark keeps its place.
+		expect(page.locator(".bar__wordmark")).to_be_visible()
+		expect(page.locator(".bar__desk-label")).to_be_hidden()
 		expect(page.get_by_role("heading", name="Investment", exact=True)).to_be_visible()
 		assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
 		page.close()

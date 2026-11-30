@@ -139,7 +139,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
         </button>
         <span class="bar__wordmark">{{ PRODUCT_NAME }}</span>
         <span class="bar__spacer" />
-        <a class="bar__desk" href="/desk" aria-label="Open ERPNext Desk"><span class="lucide-external-link" aria-hidden="true" />ERPNext Desk</a>
+        <a class="bar__desk" href="/desk" aria-label="Open ERPNext Desk" title="Open ERPNext Desk"><span class="lucide-external-link" aria-hidden="true" /><span class="bar__desk-label">ERPNext Desk</span></a>
         <RouterLink class="bar__btn" :to="{name: 'global-search'}" aria-label="Search all modules" title="Search all modules"><span class="lucide-search" aria-hidden="true" /></RouterLink>
         <RouterLink class="bar__btn" :to="{ name: 'my-work' }" title="Tasks and notifications" aria-label="My work"><span class="lucide-bell" aria-hidden="true" /></RouterLink>
         <a class="bar__btn" href="/api/method/logout" title="Sign out" aria-label="Sign out"><span class="lucide-log-out" aria-hidden="true" /></a>
@@ -470,15 +470,17 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   white-space: nowrap;
 }
 .bar__desk:hover { border-color: var(--bj-terracotta); color: var(--bj-terracotta); }
-.bar__desk span { width: 15px; height: 15px; }
+.bar__desk .lucide-external-link { width: 15px; height: 15px; }
+/* UX-11 (Mohamoud, 29 Nov 2026): on phones Desk is an icon button, so the Berjaya wordmark keeps
+   its place in the header. G39's Desk link stays one tap away; its accessible name is unchanged. */
 @media (max-width: 600px) {
-  .bar__user, .bar__wordmark { display: none; }
+  .bar__user { display: none; }
   .bar { gap: 4px; padding: 0 8px; }
+  .bar__wordmark { font-size: 17px; }
+  .bar__desk { justify-content: center; min-width: 44px; min-height: 44px; padding: 0; }
+  .bar__desk-label { display: none; }
 }
 @media (max-width: 390px) {
   .bar__company { display: none; }
-}
-@media (max-width: 360px) {
-  .bar__desk span { display: none; }
 }
 </style>
