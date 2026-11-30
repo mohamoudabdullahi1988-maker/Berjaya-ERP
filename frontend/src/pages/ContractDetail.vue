@@ -24,8 +24,9 @@ const flowError = ref('')
 let request = 0
 let flowRequest = 0
 
-// Confirmation (decision D7). Offered only when the server's timeline lists it; the server
-// checks permission, every confirmation rule and the record's version again when it is sent.
+// Confirmation (decision D7 as amended by G48: the General Manager confirms). Offered only when
+// the server's timeline lists it; the server checks permission, every confirmation rule and the
+// record's version again when it is sent.
 const confirming = ref(false)
 const confirmOpen = ref(false)
 const acknowledged = ref(false)

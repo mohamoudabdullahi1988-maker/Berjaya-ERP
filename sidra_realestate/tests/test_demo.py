@@ -46,7 +46,8 @@ class TestDemo(IntegrationTestCase):
 		)
 		self.assertEqual(state["EXT-DEMO-0002"].schedule_difference, 4)
 		self.assertEqual(state["EXT-DEMO-0003"].schedule_difference, 10)
-		self.assertEqual(state["EXT-DEMO-0001"].terms_approved_by, "demo.manager@example.com")
+		# D7 as amended by G48: the demo General Manager confirms.
+		self.assertEqual(state["EXT-DEMO-0001"].terms_approved_by, "demo.gm@example.com")
 		self.assertEqual(json.loads(state["EXT-DEMO-0004"].terms_snapshot)["title_penalty_amount"], 220)
 		self.assertEqual(frappe.db.count("Sidra Installment Line", {"parent": contracts["EXT-DEMO-0001"]}), 7)
 

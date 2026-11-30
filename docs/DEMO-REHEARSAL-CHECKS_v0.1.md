@@ -24,7 +24,7 @@ User. Finance Review remains read-only; it does not gain posting rights.
 ## Walkthrough details
 
 - Capture: the Sales User saves the External contract, fills its schedule and attaches
-  its private signed copy. Only the Sales Manager confirms. All six timeline stages
+  its private signed copy. Only the General Manager confirms (G48). All six timeline stages
   complete on confirmation; units become Under Contract.
 - Sell a plot: until #81 lands, create the Customer separately after the Lead. This
   is not lead conversion. Cash discount approval up to 5% is by a second Sales Manager;

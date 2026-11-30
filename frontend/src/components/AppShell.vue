@@ -14,6 +14,7 @@ const ICONS = {
 
 const LINES = [
   { key: 'delivery', label: 'Home', icon: 'lucide-house', also: [] }, // the G36 landing page; each line keeps its own "Dashboard"
+  { key: 'today', label: 'Today', icon: 'lucide-list-checks', also: [] }, // what this person should do today
   { key: 'executive', label: 'Executive', icon: 'lucide-gauge', also: ['dashboard'] },
   { key: 'construction-hub', label: 'Construction', icon: 'lucide-hard-hat', also: ['construction', 'design'] },
   { key: 'realestate', label: 'Real Estate', icon: 'lucide-building-2', also: ['brokerage', 'properties', 'sales', 'contracts', 'collections'] },
@@ -34,7 +35,7 @@ const linePage = (name, label) => ({ key: name, label, to: { name }, show: () =>
 const CHILDREN = {
   executive: [], // G46: the Live dashboard is folded into Executive
   'construction-hub': [{ ...page('construction', 'Jobs'), list: 'jobs' }, list('construction_quotations'), list('boq_revisions'), list('variations'), list('inspections'), list('risks'), linePage('design', 'Design & Engineering'), list('design_jobs')],
-  realestate: [{ ...page('properties', 'Units'), list: 'units' }, list('reservations'), list('sale_quotations'), { ...page('contracts', 'Land Contracts'), list: 'contracts' }, list('title_transfers'), page('collections', 'Collections'), linePage('brokerage', 'Brokerage')],
+  realestate: [{ ...page('properties', 'Units'), list: 'units' }, list('reservations'), list('sale_quotations'), { ...page('contracts', 'Land Contracts'), list: 'contracts' }, list('title_transfers'), page('collections', 'Collections'), page('payments', 'Payments', 'collections'),linePage('brokerage', 'Brokerage')],
   'crm-hub': [list('leads'), list('opportunities'), list('customers'), list('contacts'), list('addresses'), list('kyc')],
   'finance-hub': [page('finance', 'Ledger and invoices'), page('cashbook', 'Cashbook & Reconciliation')],
   setup: [list('profiles'), list('clauses'), list('imports'), list('contract_settings')],
@@ -138,7 +139,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
         </button>
         <span class="bar__wordmark">{{ PRODUCT_NAME }}</span>
         <span class="bar__spacer" />
-        <a class="bar__desk" href="/desk" aria-label="Open ERPNext Desk"><span class="lucide-external-link" aria-hidden="true" />ERPNext Desk</a>
+        <a class="bar__desk" href="/desk" aria-label="Open ERPNext Desk" title="Open ERPNext Desk"><span class="lucide-external-link" aria-hidden="true" /><span class="bar__desk-label">ERPNext Desk</span></a>
         <RouterLink class="bar__btn" :to="{name: 'global-search'}" aria-label="Search all modules" title="Search all modules"><span class="lucide-search" aria-hidden="true" /></RouterLink>
         <RouterLink class="bar__btn" :to="{ name: 'my-work' }" title="Tasks and notifications" aria-label="My work"><span class="lucide-bell" aria-hidden="true" /></RouterLink>
         <a class="bar__btn" href="/api/method/logout" title="Sign out" aria-label="Sign out"><span class="lucide-log-out" aria-hidden="true" /></a>
@@ -469,15 +470,17 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   white-space: nowrap;
 }
 .bar__desk:hover { border-color: var(--bj-terracotta); color: var(--bj-terracotta); }
-.bar__desk span { width: 15px; height: 15px; }
+.bar__desk .lucide-external-link { width: 15px; height: 15px; }
+/* UX-11 (Mohamoud, 29 Nov 2026): on phones Desk is an icon button, so the Berjaya wordmark keeps
+   its place in the header. G39's Desk link stays one tap away; its accessible name is unchanged. */
 @media (max-width: 600px) {
-  .bar__user, .bar__wordmark { display: none; }
+  .bar__user { display: none; }
   .bar { gap: 4px; padding: 0 8px; }
+  .bar__wordmark { font-size: 17px; }
+  .bar__desk { justify-content: center; min-width: 44px; min-height: 44px; padding: 0; }
+  .bar__desk-label { display: none; }
 }
 @media (max-width: 390px) {
   .bar__company { display: none; }
-}
-@media (max-width: 360px) {
-  .bar__desk span { display: none; }
 }
 </style>

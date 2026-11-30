@@ -23,6 +23,7 @@ from sidra_realestate.sidra_sales.doctype.sidra_sale_contract.sidra_sale_contrac
 from sidra_realestate.tests.helpers import (
 	BUYER,
 	COMPANY,
+	GENERAL_MANAGER,
 	OTHER_SALES_MANAGER,
 	OUTSIDER,
 	SALES_MANAGER,
@@ -92,7 +93,7 @@ class TestContractRegistration(IntegrationTestCase):
 		"""A draft with everything confirmation needs."""
 		return self.attach(self.create(**values))
 
-	def confirm(self, result, user=SALES_MANAGER, **kwargs):
+	def confirm(self, result, user=GENERAL_MANAGER, **kwargs):  # D7 as amended by G48
 		with as_user(user):
 			return confirm_registration(result["name"], expected_modified=result["modified"], **kwargs)
 
@@ -177,6 +178,20 @@ class TestContractRegistration(IntegrationTestCase):
 			confirm_registration(result["name"], expected_modified=result["modified"])
 		self.assertEqual(frappe.db.get_value(DOCTYPE, result["name"], "docstatus"), 0)
 
+	def test_only_the_general_manager_confirms(self):
+		"""D7 as amended by G48: Sales prepares the contract; the General Manager confirms it."""
+		result = self.ready()
+		with as_user(SALES_MANAGER), self.assertRaises(frappe.PermissionError):
+			confirm_registration(result["name"], expected_modified=result["modified"])
+		self.assertEqual(frappe.db.get_value(DOCTYPE, result["name"], "docstatus"), 0)
+		confirmed = self.confirm(result, user=GENERAL_MANAGER)
+		doc = frappe.get_doc(DOCTYPE, result["name"])
+		self.assertEqual((confirmed["docstatus"], doc.docstatus), (1, 1))
+		self.assertEqual(doc.terms_approved_by, GENERAL_MANAGER)
+		self.assertTrue(doc.terms_approved_on)
+		snapshot = frappe.parse_json(doc.terms_snapshot)
+		self.assertEqual(snapshot["terms_approved_by"], GENERAL_MANAGER)
+
 	def test_generated_or_confirmed_contracts_cannot_be_edited_here(self):
 		result = self.ready()
 		confirmed = self.confirm(result)
@@ -210,7 +225,7 @@ class TestContractRegistration(IntegrationTestCase):
 		confirmed = self.confirm(result)
 		doc = frappe.get_doc(DOCTYPE, result["name"])
 		self.assertEqual((confirmed["docstatus"], doc.docstatus), (1, 1))
-		self.assertEqual(doc.terms_approved_by, SALES_MANAGER)
+		self.assertEqual(doc.terms_approved_by, GENERAL_MANAGER)
 		self.assertEqual(frappe.db.get_value("Sidra Unit", doc.units[0].unit, "status"), "Under Contract")
 		self.assertEqual(self.ledger_counts(), before)
 		with as_user(SALES_MANAGER):
@@ -230,14 +245,14 @@ class TestContractRegistration(IntegrationTestCase):
 
 	def test_stale_confirmation_is_refused(self):
 		result = self.ready()
-		with as_user(SALES_MANAGER), self.assertRaises(StaleRecord):
+		with as_user(GENERAL_MANAGER), self.assertRaises(StaleRecord):
 			confirm_registration(result["name"], expected_modified="2000-01-01 00:00:00")
 		self.assertEqual(frappe.db.get_value(DOCTYPE, result["name"], "docstatus"), 0)
 
 	def test_difference_within_tolerance_needs_acknowledgement(self):
 		rows = [{"row_type": "Installment", "due_date": "2026-02-10", "amount": 8997}]
 		result = self.ready(schedule=rows)
-		with as_user(SALES_MANAGER), self.assertRaises(frappe.ValidationError):
+		with as_user(GENERAL_MANAGER), self.assertRaises(frappe.ValidationError):
 			confirm_registration(result["name"], expected_modified=result["modified"])
 		self.assertEqual(frappe.db.get_value(DOCTYPE, result["name"], "docstatus"), 0)
 		self.confirm(result, acknowledge_difference=1)
@@ -251,7 +266,7 @@ class TestContractRegistration(IntegrationTestCase):
 	def test_difference_above_tolerance_is_refused_even_when_acknowledged(self):
 		rows = [{"row_type": "Installment", "due_date": "2026-02-10", "amount": 8000}]
 		result = self.ready(schedule=rows)
-		with as_user(SALES_MANAGER), self.assertRaises(frappe.ValidationError):
+		with as_user(GENERAL_MANAGER), self.assertRaises(frappe.ValidationError):
 			confirm_registration(
 				result["name"], expected_modified=result["modified"], acknowledge_difference=1
 			)
@@ -283,7 +298,7 @@ class TestContractRegistration(IntegrationTestCase):
 				expected_modified=result["modified"],
 			)
 		ready = self.attach(updated)
-		with as_user(SALES_MANAGER), self.assertRaises(frappe.ValidationError):
+		with as_user(GENERAL_MANAGER), self.assertRaises(frappe.ValidationError):
 			confirm_registration(ready["name"], expected_modified=ready["modified"])
 		self.assertEqual(frappe.db.get_value(DOCTYPE, ready["name"], "docstatus"), 0)
 

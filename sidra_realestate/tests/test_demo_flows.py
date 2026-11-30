@@ -113,11 +113,14 @@ class TestDemoFlows(IntegrationTestCase):
 			with self.assertRaises(frappe.PermissionError):
 				registration.confirm_registration(name, expected_modified=ready["modified"])
 			self.assertEqual(self.read(CONTRACT, name)["docstatus"], 0)
-		with as_user(SALES_MANAGER):
+		with as_user(SALES_MANAGER), self.assertRaises(frappe.PermissionError):
+			# D7 as amended by G48: Sales prepares the contract; the General Manager confirms it.
+			registration.confirm_registration(name, expected_modified=ready["modified"])
+		with as_user(GENERAL_MANAGER):
 			registration.confirm_registration(name, expected_modified=ready["modified"])
 			doc = self.read(CONTRACT, name)
 			self.assertEqual(doc["docstatus"], 1)
-			self.assertEqual(doc["terms_approved_by"], SALES_MANAGER)
+			self.assertEqual(doc["terms_approved_by"], GENERAL_MANAGER)
 			self.assertEqual(len(doc["schedule"]), 20)
 			self.assertEqual(sum(row["amount"] for row in doc["schedule"]), 10000)
 			self.assertEqual({s["state"] for s in get_contract_timeline(name)["stages"]}, {"completed"})
@@ -179,11 +182,13 @@ class TestDemoFlows(IntegrationTestCase):
 				},
 			)["name"]
 			self.update(CONTRACT, contract, {"signed_copy": self.scan(CONTRACT, contract, "signed_copy")})
-		with as_user(SALES_MANAGER):
+		with as_user(GENERAL_MANAGER):  # D7 as amended by G48
 			with self.assertRaisesRegex(frappe.ValidationError, "KYC"):
 				self.submit(CONTRACT, contract)
 			self.assertEqual(self.read(CONTRACT, contract)["docstatus"], 0)
+		with as_user(SALES_MANAGER):  # KYC is still verified by a Sales Manager (SAL-07 / G12)
 			self.action("Sidra Customer KYC", kyc, "verify_kyc")
+		with as_user(GENERAL_MANAGER):
 			self.submit(CONTRACT, contract)
 			doc = self.read(CONTRACT, contract)
 			self.assertEqual(doc["docstatus"], 1)

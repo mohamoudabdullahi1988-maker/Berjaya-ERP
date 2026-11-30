@@ -66,10 +66,16 @@ const short = (value) => (isAmount(value) ? money(value, cur.value) : 'Unavailab
         :is="tile.path && sitePath(tile.path) ? 'a' : 'div'"
         v-for="tile in tiles" :key="tile.key"
         :href="tile.path ? sitePath(tile.path) : undefined"
-        class="home__tile" :class="{ 'home__tile--alert': tile.alert, 'home__tile--link': tile.path && sitePath(tile.path) }"
+        class="home__tile"
+        :class="{ 'home__tile--alert': tile.alert && !tile.target, 'home__tile--link': tile.path && sitePath(tile.path), ['home__tile--' + tile.target?.status]: tile.target }"
       >
         <span class="home__label">{{ tile.label }}</span>
         <strong class="home__value" :class="{ 'bj-unavailable': show(tile) === 'Unavailable' }">{{ show(tile) }}</strong>
+        <!-- UX-10: target and its state; "draft" until Sidra management confirms the targets. -->
+        <span v-if="tile.target" class="home__target">
+          <i :class="'home__dot home__dot--' + tile.target.status" aria-hidden="true" />{{ tile.target.statusText }} ·
+          {{ tile.target.prefix }} {{ show({ kind: tile.kind, value: tile.target.value }) }}<em v-if="tile.target.draft" class="home__draft">draft</em>
+        </span>
         <span v-if="tile.note" class="home__note">{{ tile.note }}</span>
       </component>
     </div>
@@ -131,6 +137,17 @@ const short = (value) => (isAmount(value) ? money(value, cur.value) : 'Unavailab
 .home__value { font: 650 24px var(--bj-font-heading); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .home__value.bj-unavailable { font-size: 16px; }
 .home__note { font-size: 12px; color: var(--bj-muted); }
+/* UX-10: target state on the tile edge and a dot, with the words beside it (colour is not the only signal). */
+.home__tile--green { border-left-color: var(--bj-state-completed); }
+.home__tile--amber { border-left-color: var(--bj-c-amber); }
+.home__tile--red { border-left-color: var(--bj-state-blocked); }
+.home__tile--red .home__value { color: var(--bj-state-blocked); }
+.home__target { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 600; color: var(--bj-ink); }
+.home__dot { width: 8px; height: 8px; border-radius: 50%; }
+.home__dot--green { background: var(--bj-state-completed); }
+.home__dot--amber { background: var(--bj-c-amber); }
+.home__dot--red { background: var(--bj-state-blocked); }
+.home__draft { margin-left: 4px; padding: 0 6px; border-radius: 999px; background: var(--bj-ground); color: var(--bj-muted); font-size: 11px; font-style: normal; font-weight: 600; }
 .home__row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 12px; }
 .home__card { display: grid; align-content: start; gap: 10px; }
 .home__card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }

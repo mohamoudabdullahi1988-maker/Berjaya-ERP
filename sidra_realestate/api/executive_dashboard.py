@@ -412,6 +412,23 @@ def executive_snapshot(company, currency, period, now=None):
 			"drilldown": link("stage_exceptions"),
 		}
 	)
+	# UX-10: monthly targets, so only when the figures are for this month; draft until confirmed.
+	if period == "this_month":
+		from sidra_realestate.services.targets import rag
+		from sidra_realestate.sidra_sales.doctype.sidra_dashboard_targets.sidra_dashboard_targets import (
+			dashboard_targets,
+		)
+
+		settings = dashboard_targets()
+		for key, (kind, target) in settings["targets"].items():
+			metric = metrics.get(key)
+			if metric and metric.get("available"):
+				metric["target"] = {
+					"value": int(target) if key == "overdue_milestones" else money(target),
+					"kind": kind,
+					"status": rag(metric["value"], target, kind, settings["band_pct"]),
+					"draft": settings["draft"],
+				}
 
 	months = []
 	for first in month_starts(today):

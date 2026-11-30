@@ -86,3 +86,19 @@ test('attention owner: assignees first, then the engineer, else nobody (UX-12)',
   // Snooze dates: tomorrow to 90 days ahead, a week by default (the server checks the same).
   assert.deepEqual(snoozeBounds(new Date(2026, 10, 29)), { min: '2026-11-30', week: '2026-12-06', max: '2027-02-27' })
 })
+
+test('a figure shows its target and state, marked draft until Sidra confirms (UX-10)', async () => {
+  const { targetOf } = await import('../src/home.js')
+  const withTarget = { ...executive, metrics: { ...executive.metrics,
+    sales_value: metric('12000.00', { target: { value: '150000.00', kind: 'at_least', status: 'red', draft: true } }),
+    overdue_milestones: metric(0, { target: { value: 5, kind: 'at_most', status: 'green', draft: false } }) } }
+  const tiles = headlineTiles({ executive: withTarget })
+  assert.deepEqual(tiles.find((t) => t.key === 'sales_value').target,
+    { value: '150000.00', prefix: 'Target', status: 'red', statusText: 'Off target', draft: true })
+  const limit = tiles.find((t) => t.key === 'overdue_milestones').target
+  assert.equal(limit.prefix, 'Limit')
+  assert.equal(limit.draft, false)
+  assert.equal(tiles.find((t) => t.key === 'cash_collected').target, null) // no target sent
+  assert.equal(tiles.find((t) => t.key === 'due_next_30_days').target, null) // unavailable figure
+  assert.equal(targetOf({ value: 1, kind: 'at_least', status: 'purple' }), null)
+})

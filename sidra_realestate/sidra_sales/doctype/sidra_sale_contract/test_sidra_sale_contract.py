@@ -14,6 +14,7 @@ from sidra_realestate.services.units import UnitNotAvailable
 from sidra_realestate.tests.helpers import (
 	BUYER,
 	COMPANY,
+	GENERAL_MANAGER,
 	OTHER_BUYER,
 	OTHER_COMPANY,
 	SALES_MANAGER,
@@ -307,7 +308,8 @@ class TestSidraSaleContract(IntegrationTestCase):
 			).insert(ignore_permissions=True)
 
 	# ------------------------------------------------------------ permissions
-	def test_sales_user_drafts_sales_manager_submits(self):
+	def test_sales_user_drafts_general_manager_submits(self):
+		"""D7 as amended by G48: Sales prepares the contract; the General Manager confirms it."""
 		unit = self.unit()
 		signing = signing_values()
 		with as_user(SALES_USER):
@@ -326,6 +328,8 @@ class TestSidraSaleContract(IntegrationTestCase):
 			attach_signed_copy(doc)
 			with self.assertRaises(frappe.PermissionError):
 				doc.submit()
-		with as_user(SALES_MANAGER):
+		with as_user(SALES_MANAGER), self.assertRaises(frappe.PermissionError):
+			frappe.get_doc("Sidra Sale Contract", doc.name).submit()
+		with as_user(GENERAL_MANAGER):
 			frappe.get_doc("Sidra Sale Contract", doc.name).submit()
 		self.assertEqual(frappe.db.get_value("Sidra Sale Contract", doc.name, "docstatus"), 1)

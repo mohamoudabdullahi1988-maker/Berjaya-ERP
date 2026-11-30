@@ -43,6 +43,7 @@ const routes = [
   { path: '/search', name: 'global-search', component: () => import('./pages/GlobalSearch.vue') },
   { path: '/reports', name: 'reports', component: () => import('./pages/Reports.vue') },
   { path: '/my-work', name: 'my-work', component: () => import('./pages/WorkQueue.vue') },
+  { path: '/today', name: 'today', component: () => import('./pages/Today.vue') },
   { path: '/', name: 'delivery', component: () => import('./pages/DeliveryDashboard.vue') },
   // Live business workspaces and the isolated Investment demonstration.
   { path: '/executive', name: 'executive', component: Showcase, meta: { showcase: 'executive' } },
@@ -65,6 +66,10 @@ const routes = [
   { path: '/contracts/:name/edit', name: 'contract-edit', component: () => import('./pages/ContractEdit.vue'), meta: { list: 'contracts', section: 'contracts' } },
   { path: '/contracts/:name', name: 'contract-detail', component: () => import('./pages/ContractDetail.vue'), meta: { section: 'contracts' } },
   { path: '/collections', name: 'collections', component: () => import('./pages/Collections.vue'), meta: { section: 'collections' } },
+  // Payment notices (G50): Sales reports, Finance confirms in ERPNext. The server checks each call.
+  { path: '/payments', name: 'payments', component: () => import('./pages/Payments.vue'), meta: { section: 'collections' } },
+  { path: '/payments/new', name: 'payment-new', component: () => import('./pages/PaymentNew.vue'), meta: { section: 'collections' } },
+  { path: '/payments/:name', name: 'payment-detail', component: () => import('./pages/PaymentDetail.vue'), meta: { section: 'collections' } },
   { path: '/construction', name: 'construction', component: () => import('./pages/Construction.vue'), meta: { list: 'jobs', section: 'construction' } },
   { path: '/construction/:name', name: 'construction-detail', component: () => import('./pages/ConstructionDetail.vue'), meta: { section: 'construction' } },
   { path: '/finance', name: 'finance', component: () => import('./pages/Finance.vue'), meta: { section: 'finance' } },
@@ -82,7 +87,7 @@ const router = createRouter({
   routes,
 })
 
-const OPEN_TO_ALL = new Set(['investment', 'delivery', 'no-access', 'not-found', 'my-work', 'global-search', 'reports'])
+const OPEN_TO_ALL = new Set(['investment', 'delivery', 'today', 'no-access', 'not-found', 'my-work', 'global-search', 'reports'])
 
 // Convenience only: the server refuses the data whatever this guard does. A list page needs the
 // server's read permission for that list; any other page needs its section in the navigation.

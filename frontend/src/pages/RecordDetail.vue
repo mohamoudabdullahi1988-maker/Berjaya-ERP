@@ -1,5 +1,6 @@
 <script setup>
 import RecordWorkflow from '../components/RecordWorkflow.vue'
+import CustomerCard from '../components/CustomerCard.vue'
 import CustomerConnections from '../components/CustomerConnections.vue'
 import ContactChannels from '../components/ContactChannels.vue'
 import LocationPanel from '../components/LocationPanel.vue'
@@ -115,6 +116,7 @@ onBeforeUnmount(() => ++request)
         </div>
       </header>
 
+      <CustomerCard v-if="key === 'customers'" :customer="doc.name" :reload-key="doc.modified" />
       <p v-if="saved" class="bj-note rd__ok" role="status"><span class="lucide-circle-check-big" aria-hidden="true" />Saved.</p>
       <RecordActions
         v-if="config.form"

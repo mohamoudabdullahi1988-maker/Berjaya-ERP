@@ -53,6 +53,7 @@ LISTS = {
 	"clauses": "Sidra Contract Clause",
 	"imports": "Sidra Contract Import",
 	"contract_settings": "Sidra Contract Settings",
+	"payment_notices": "Sidra Payment Notice",  # G50: create is true for Sales only
 }
 
 # (key, label, lists whose read permission opens the section). Dashboard is open to all staff; it

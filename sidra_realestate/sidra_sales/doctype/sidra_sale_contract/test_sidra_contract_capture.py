@@ -21,6 +21,7 @@ from sidra_realestate.sidra_sales.doctype.sidra_sale_contract.sidra_sale_contrac
 from sidra_realestate.tests.helpers import (
 	BUYER,
 	COMPANY,
+	GENERAL_MANAGER,
 	OTHER_BUYER,
 	SALES_MANAGER,
 	SALES_USER,
@@ -99,7 +100,7 @@ class TestContractCapture(IntegrationTestCase):
 		return attach_signed_copy(doc) if attach else doc
 
 	def confirm(self, doc):
-		with as_user(SALES_MANAGER):
+		with as_user(GENERAL_MANAGER):  # D7 as amended by G48
 			doc = frappe.get_doc("Sidra Sale Contract", doc.name)
 			doc.submit()
 		return doc
@@ -141,12 +142,12 @@ class TestContractCapture(IntegrationTestCase):
 		confirmed = self.confirm(reopened)
 		self.assertEqual(confirmed.docstatus, 1)
 		self.assertEqual(len(confirmed.schedule), 7)  # nothing regenerated at confirmation
-		self.assertEqual(confirmed.terms_approved_by, SALES_MANAGER)
+		self.assertEqual(confirmed.terms_approved_by, GENERAL_MANAGER)
 		self.assertTrue(confirmed.terms_approved_on)
 		snapshot = json.loads(confirmed.terms_snapshot)
 		self.assertEqual(snapshot["source"], EXTERNAL)
 		self.assertEqual(snapshot["external_reference"], reference.upper())
-		self.assertEqual(snapshot["terms_approved_by"], SALES_MANAGER)
+		self.assertEqual(snapshot["terms_approved_by"], GENERAL_MANAGER)
 		self.assertEqual(snapshot["schedule_difference"], 0)
 		for unit in (u1, u2):
 			self.assertEqual(
@@ -387,6 +388,18 @@ class TestContractCapture(IntegrationTestCase):
 		doc = self.external()
 		with as_user(SALES_USER), self.assertRaises(frappe.PermissionError):
 			frappe.get_doc("Sidra Sale Contract", doc.name).submit()
+
+	def test_g48_sales_manager_cannot_confirm_general_manager_can(self):
+		"""D7 as amended by G48: the confirmation moved from the Sales Manager to the General Manager."""
+		doc = self.external()
+		with as_user(SALES_MANAGER), self.assertRaises(frappe.PermissionError):
+			frappe.get_doc("Sidra Sale Contract", doc.name).submit()
+		self.assertEqual(frappe.db.get_value("Sidra Sale Contract", doc.name, "docstatus"), 0)
+		confirmed = self.confirm(doc)
+		self.assertEqual(confirmed.docstatus, 1)
+		self.assertEqual(confirmed.terms_approved_by, GENERAL_MANAGER)
+		self.assertTrue(confirmed.terms_approved_on)
+		self.assertEqual(json.loads(confirmed.terms_snapshot)["terms_approved_by"], GENERAL_MANAGER)
 
 	def test_rows_read_only_after_confirmation(self):
 		confirmed = self.confirm(self.external())

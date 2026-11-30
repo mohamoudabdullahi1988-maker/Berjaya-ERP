@@ -61,7 +61,8 @@ class TestDemoUsers(IntegrationTestCase):
 			self.assertFalse(frappe.has_permission("Sidra Inspection Report", "submit"))
 		with as_user("demo.manager@example.com"):
 			self.assertTrue(frappe.has_permission("Sidra Customer KYC", "write"))
-			self.assertTrue(frappe.has_permission("Sidra Sale Contract", "submit"))
+			self.assertFalse(frappe.has_permission("Sidra Sale Contract", "submit"))  # G48
 		with as_user("demo.gm@example.com"):
+			self.assertTrue(frappe.has_permission("Sidra Sale Contract", "submit"))  # G48
 			self.assertTrue(frappe.has_permission("Sidra Construction Quotation", "read"))
 			self.assertTrue(frappe.has_permission("Sidra Variation Order", "submit"))

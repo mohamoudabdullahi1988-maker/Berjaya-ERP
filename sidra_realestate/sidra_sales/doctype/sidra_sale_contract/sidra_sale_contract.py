@@ -37,6 +37,8 @@ Contract capture (docs/CONTRACT-CAPTURE_v0.3.md, decisions D1-D7 in issue #13; C
   external reference; signing data is validated only where present (D5).
 - Penalty, default and title terms are recorded only, never applied (D6). Confirmation
   records who approved the terms and when (D7) in the contract and in its snapshot.
+- Who confirms (D7 as amended by G48, 29 Nov 2026): Sales prepares the contract; the Sidra
+  General Manager confirms it. Only that role has submit permission on this DocType.
 """
 
 import json
@@ -344,7 +346,7 @@ class SidraSaleContract(Document):
 		self.external_reference_key = key
 
 	def record_confirmation(self):
-		"""D7 approval record, and the frozen snapshot of what was confirmed (INS-20)."""
+		"""D7 (as amended by G48) approval record, and the frozen snapshot of what was confirmed (INS-20)."""
 		self.terms_approved_by = frappe.session.user
 		self.terms_approved_on = now_datetime()
 		approval = {
