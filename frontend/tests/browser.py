@@ -691,6 +691,21 @@ def answer(url):
 			"links": None,
 		},
 	}
+	if method == "due_today.get_due_list":
+		return 200, {
+			"message": {
+				"available": True,
+				"company_id": query["company"][0],
+				"company_display": query["company"][0],
+				"currency": "USD",
+				"window": query.get("window", ["today"])[0],
+				"basis": "gross_schedule",
+				"allocation_available": False,
+				"notice": "Agreed schedule amounts before payment reconciliation.",
+				"summary": {"count": 0, "amount": "0.00"},
+				"rows": [],
+			}
+		}
 	if method in read_only_responses:
 		return 200, {"message": read_only_responses[method]}
 	if path.endswith("get_installment_calendar"):
