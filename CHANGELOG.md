@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.92 — 29 Nov 2026
+
+- **Due today** on Collections (staff survey, 21 Nov 2026): installments scheduled today, in the last 7 days or in the next 7 days, each as "Plot · contract · buyer · amount due date", with Open contract, Call and **WhatsApp** buttons. WhatsApp opens a ready-written reminder for staff to send by hand; nothing is sent automatically. Same permission scope as the installment calendar; amounts are scheduled amounts and a passed date is never called unpaid. Numbers are used only when stored in international form. New `api/due_today.py`; design note `docs/DUE-TODAY_v0.1.md`.
 ## Docs — 29 Nov 2026
 
 - Record G47 in `docs/DECISIONS-AND-GATES_v0.6.md`: Codex is no longer on the project and Claude Code owns all Berjaya work, split across parallel workers with one branch and PR each. CLAUDE.md, AGENTS.md and README point to it.
