@@ -43,6 +43,7 @@ const routes = [
   { path: '/search', name: 'global-search', component: () => import('./pages/GlobalSearch.vue') },
   { path: '/reports', name: 'reports', component: () => import('./pages/Reports.vue') },
   { path: '/my-work', name: 'my-work', component: () => import('./pages/WorkQueue.vue') },
+  { path: '/today', name: 'today', component: () => import('./pages/Today.vue') },
   { path: '/', name: 'delivery', component: () => import('./pages/DeliveryDashboard.vue') },
   // Live business workspaces and the isolated Investment demonstration.
   { path: '/executive', name: 'executive', component: Showcase, meta: { showcase: 'executive' } },
@@ -86,7 +87,7 @@ const router = createRouter({
   routes,
 })
 
-const OPEN_TO_ALL = new Set(['investment', 'delivery', 'no-access', 'not-found', 'my-work', 'global-search', 'reports'])
+const OPEN_TO_ALL = new Set(['investment', 'delivery', 'today', 'no-access', 'not-found', 'my-work', 'global-search', 'reports'])
 
 // Convenience only: the server refuses the data whatever this guard does. A list page needs the
 // server's read permission for that list; any other page needs its section in the navigation.

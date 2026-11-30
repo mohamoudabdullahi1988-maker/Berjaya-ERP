@@ -132,9 +132,17 @@ class TestFormsSales(IntegrationTestCase):
 				name=doc.name,
 				expected_modified=created["modified"],
 			)
-		with as_user(SALES_MANAGER):
+		with as_user(SALES_MANAGER):  # D7 as amended by G48: Sales prepares, the GM confirms
+			self.assertFalse(get_form("Sidra Sale Contract", doc.name)["permissions"]["submit"])
+			with self.assertRaises(frappe.PermissionError):
+				submit_form("Sidra Sale Contract", doc.name, expected_modified=created["modified"])
+		with as_user(GENERAL_MANAGER):
+			self.assertTrue(get_form("Sidra Sale Contract", doc.name)["permissions"]["submit"])
 			signed = submit_form("Sidra Sale Contract", doc.name, expected_modified=created["modified"])
 		self.assertEqual(signed["docstatus"], 1)
+		self.assertEqual(
+			frappe.db.get_value("Sidra Sale Contract", doc.name, "terms_approved_by"), GENERAL_MANAGER
+		)
 		self.assertEqual(frappe.db.get_value("Sidra Unit", unit, "status"), "Under Contract")
 		with as_user(SALES_MANAGER):
 			self.assertEqual(keys(get_form("Sidra Sale Contract", doc.name)), [])  # no Revise once signed
@@ -173,7 +181,7 @@ class TestFormsSales(IntegrationTestCase):
 		}
 		with as_user(SALES_USER):
 			created = save_form("Sidra Sale Contract", values)
-		with as_user(SALES_MANAGER):
+		with as_user(GENERAL_MANAGER):  # the confirmer (G48), still sent to the registration screen
 			form = get_form("Sidra Sale Contract", created["name"])
 			self.assertFalse(form["permissions"]["submit"])  # confirmed on its registration screen (G22)
 			self.assertEqual(keys(form), [])

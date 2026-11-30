@@ -120,7 +120,7 @@ This is how Sidra's paper contracts come into the system.
    - Enter the contract reference, the date signed, the price, the down payment and the number of months.
 2. **Fill schedule:** the installments are worked out from the terms, or entered as the contract states them.
 3. **Add the parties, attach the signed copy, save.**
-4. As `demo.manager` (private window), open the contract and **confirm** it: the Sales Manager's approval of its terms.
+4. As `demo.gm` (private window), open the contract and **confirm** it: the General Manager's approval of its terms (D7 as amended by G48).
    - The right-hand **Workflow** panel shows each stage turning green. Only a registered (External) contract has this six-stage panel; a generated contract doesn't.
 
 ### B. Sell a plot (8 min, `demo.sales`, then `demo.manager`)

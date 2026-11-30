@@ -4,6 +4,7 @@ import { computed, ref, watch } from 'vue'
 
 import { ApiError, apiGet } from '../api'
 import CompanyPicker from '../components/CompanyPicker.vue'
+import DueToday from '../components/DueToday.vue'
 import ListStates from '../components/ListStates.vue'
 import StatePanel from '../components/StatePanel.vue'
 import { company } from '../company'
@@ -99,6 +100,8 @@ watch([company, month], load, { immediate: true })
     </div>
 
     <template v-else>
+      <DueToday />
+
       <div v-if="state === 'ready' || state === 'empty'" class="bj-grid">
         <article v-for="item in TILES" :key="item.key" class="bj-card">
           <h2>{{ item.label }}</h2>

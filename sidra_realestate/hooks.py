@@ -122,6 +122,7 @@ doc_events = {
 	"Sidra Sale Contract": {
 		"on_submit": "sidra_realestate.services.erpnext_selling.contract_submitted",
 		"on_cancel": "sidra_realestate.services.erpnext_selling.contract_cancelled",
+		"validate": "sidra_realestate.phone_hooks.normalise_phone_fields",  # G49
 	},
 	"Quotation": {
 		"before_cancel": "sidra_realestate.services.erpnext_selling.protect_copy",
@@ -131,6 +132,11 @@ doc_events = {
 		"before_cancel": "sidra_realestate.services.erpnext_selling.protect_copy",
 		"before_insert": "sidra_realestate.services.desk_permissions.refuse_hand_made",
 	},
+	# G49: Somaliland mobile numbers are stored as +252… so WhatsApp and Call buttons work.
+	"Contact": {"validate": "sidra_realestate.phone_hooks.normalise_phone_fields"},
+	"Customer": {"validate": "sidra_realestate.phone_hooks.normalise_phone_fields"},
+	"Lead": {"validate": "sidra_realestate.phone_hooks.normalise_phone_fields"},
+	"Sidra Customer KYC": {"validate": "sidra_realestate.phone_hooks.normalise_phone_fields"},
 }
 
 # G50: a user who cannot read the agreement cannot read its payment notices.

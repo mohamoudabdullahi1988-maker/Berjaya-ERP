@@ -131,7 +131,7 @@ LABELS = [
 	("property_allocation", "Property allocation checked"),
 	("agreement_attached", "External agreement attached"),
 	("schedule_validated", "Installment schedule validated"),
-	("terms_approval", "Terms approval (Sales Manager)"),
+	("terms_approval", "Terms approval (General Manager)"),
 	("registration_finalized", "Registration finalized"),
 ]
 BLOCK_REASON = (
@@ -691,6 +691,36 @@ def answer(url):
 			"links": None,
 		},
 	}
+	if method == "customer_card.get_customer_card":
+		customer = query["customer"][0]
+		return 200, {
+			"message": {
+				"customer": customer,
+				"customer_name": customer,
+				"today": "2026-11-24",
+				"contact": None,
+				"contact_reason": "No primary contact is recorded for this customer.",
+				"agreements": [],
+				"unavailable": [],
+				"truncated": [],
+				"limit": 50,
+			}
+		}
+	if method == "due_today.get_due_list":
+		return 200, {
+			"message": {
+				"available": True,
+				"company_id": query["company"][0],
+				"company_display": query["company"][0],
+				"currency": "USD",
+				"window": query.get("window", ["today"])[0],
+				"basis": "gross_schedule",
+				"allocation_available": False,
+				"notice": "Agreed schedule amounts before payment reconciliation.",
+				"summary": {"count": 0, "amount": "0.00"},
+				"rows": [],
+			}
+		}
 	if method in read_only_responses:
 		return 200, {"message": read_only_responses[method]}
 	if path.endswith("get_installment_calendar"):

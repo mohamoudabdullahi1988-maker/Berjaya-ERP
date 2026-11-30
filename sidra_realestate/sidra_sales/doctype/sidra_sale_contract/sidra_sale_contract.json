@@ -632,7 +632,7 @@
    "link_fieldname": "contract"
   }
  ],
- "modified": "2026-11-12 19:00:00.000000",
+ "modified": "2026-11-29 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Sidra Sales",
  "name": "Sidra Sale Contract",
@@ -657,8 +657,7 @@
    "email": 1,
    "share": 1,
    "write": 1,
-   "create": 1,
-   "submit": 1
+   "create": 1
   },
   {
    "role": "Sidra Sales User",
@@ -678,7 +677,9 @@
    "export": 1,
    "print": 1,
    "email": 1,
-   "share": 0
+   "share": 0,
+   "write": 1,
+   "submit": 1
   },
   {
    "role": "Sidra Finance Reviewer",

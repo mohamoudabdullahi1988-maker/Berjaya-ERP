@@ -91,7 +91,7 @@ class TestWorkflowTimeline(IntegrationTestCase):
 		return ensure_customer(unique("_Test Buyer WFL"))
 
 	def confirm(self, doc):
-		with as_user(SALES_MANAGER):
+		with as_user(GENERAL_MANAGER):  # D7 as amended by G48
 			doc = frappe.get_doc("Sidra Sale Contract", doc.name)
 			doc.submit()
 		return doc
@@ -134,7 +134,7 @@ class TestWorkflowTimeline(IntegrationTestCase):
 		self.assertEqual(self.states(result), [COMPLETED] * 6)
 		self.assertEqual(result["transaction"]["status"], "Confirmed")
 		approval = self.stage(result, "terms_approval")
-		self.assertEqual(approval["responsible"], frappe.utils.get_fullname(SALES_MANAGER))
+		self.assertEqual(approval["responsible"], frappe.utils.get_fullname(GENERAL_MANAGER))
 		self.assertEqual(approval["timestamp"], str(doc.terms_approved_on))
 		self.assertEqual(approval["record"], {"doctype": "Sidra Sale Contract", "name": doc.name})
 		self.assertEqual(
@@ -243,14 +243,15 @@ class TestWorkflowTimeline(IntegrationTestCase):
 		self.assertIn("within the limit", self.stage(result, "schedule_validated")["detail"])
 
 	def test_stopped_at_terms_approval_and_actions_follow_the_user(self):
+		"""D7 as amended by G48: only the General Manager is offered the confirmation."""
 		doc = self.external()
-		result = self.timeline(doc, SALES_MANAGER)
+		result = self.timeline(doc, GENERAL_MANAGER)
 		self.assert_stopped_at(result, "terms_approval", CURRENT)
 		approval = self.stage(result, "terms_approval")
-		self.assertEqual(approval["responsible"], "Sidra Sales Manager")
+		self.assertEqual(approval["responsible"], "Sidra General Manager")
 		self.assertEqual(approval["next_action"], "confirm_contract")
 		self.assertEqual(approval["allowed_actions"], ["confirm_contract"])
-		for user in (SALES_USER, GENERAL_MANAGER, FINANCE_REVIEWER):
+		for user in (SALES_USER, SALES_MANAGER, FINANCE_REVIEWER):
 			approval = self.stage(self.timeline(doc, user), "terms_approval")
 			self.assertEqual(approval["state"], CURRENT)
 			self.assertEqual(approval["allowed_actions"], [], user)
