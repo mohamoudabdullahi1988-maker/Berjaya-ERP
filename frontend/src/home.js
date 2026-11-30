@@ -36,6 +36,7 @@ export function headlineTiles(data) {
         note: available ? m.detail || '' : m?.reason || 'Not provided by the server.',
         path: available ? m.drilldown?.path ?? null : null,
         alert: tone === 'alert' && available && Number(m.value) > 0,
+        target: available ? targetOf(m.target) : null,
       }
     })
   }
@@ -86,4 +87,18 @@ const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2,
 export function snoozeBounds(today) {
   const day = (n) => isoDay(new Date(today.getFullYear(), today.getMonth(), today.getDate() + n))
   return { min: day(1), week: day(7), max: day(90) }
+}
+
+const STATUS_TEXT = { green: 'On target', amber: 'Close', red: 'Off target' }
+
+/** UX-10: a figure's target from the server ({ value, kind, status, draft }), or null. */
+export function targetOf(target) {
+  if (!target || !['green', 'amber', 'red'].includes(target.status)) return null
+  return {
+    value: target.value,
+    prefix: target.kind === 'at_most' ? 'Limit' : 'Target',
+    status: target.status,
+    statusText: STATUS_TEXT[target.status],
+    draft: target.draft !== false,
+  }
 }

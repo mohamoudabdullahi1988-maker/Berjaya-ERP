@@ -212,6 +212,31 @@ class TestExecutiveDashboard(IntegrationTestCase):
 		self.assertEqual(frappe.db.get_value(job.doctype, job.name, "modified"), before)
 		self.assertEqual(len(self.evidence("stage_exceptions")), 1)
 
+	def test_monthly_targets_are_draft_until_confirmed(self):
+		# UX-10: placeholder targets show as draft; a confirmed one drives green / amber / red.
+		try:
+			frappe.db.sql("delete from `tabSingles` where doctype='Sidra Dashboard Targets'")
+			metric = self.dashboard()["executive"]["metrics"]["overdue_milestones"]
+			self.assertEqual(metric["target"]["value"], 5)
+			self.assertEqual(metric["target"]["kind"], "at_most")
+			self.assertTrue(metric["target"]["draft"])
+			self.assertEqual(metric["target"]["status"], "green" if metric["value"] <= 5 else "red")
+
+			settings = frappe.get_single("Sidra Dashboard Targets")
+			settings.update({"targets_confirmed": 1, "overdue_milestones_limit": 0, "amber_band_pct": 10})
+			settings.save(ignore_permissions=True)
+			self.contract()  # a signed sale this month, far below the 150,000 draft target
+			data = self.dashboard()["executive"]["metrics"]
+			self.assertFalse(data["overdue_milestones"]["target"]["draft"])
+			self.assertEqual(data["overdue_milestones"]["target"]["value"], 0)
+			self.assertEqual(data["sales_value"]["target"]["status"], "red")
+			self.assertNotIn("target", self.dashboard(period="last_90_days")["executive"]["metrics"]["cash_collected"] or {})
+			self.assertIsNone(self.dashboard(period="last_90_days")["executive"]["metrics"]["sales_value"]["target"])
+		finally:
+			# Back to never saved, so other tests see the draft placeholders.
+			frappe.db.sql("delete from `tabSingles` where doctype='Sidra Dashboard Targets'")
+			frappe.clear_document_cache("Sidra Dashboard Targets", "Sidra Dashboard Targets")
+
 	def test_user_facing_text_has_no_developer_wording(self):
 		# UX-05: notes under figures read as business text, with dates as people write them.
 		from sidra_realestate.api.executive_dashboard import span
