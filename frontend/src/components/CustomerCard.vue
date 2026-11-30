@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 
 import { apiGet } from '../api'
+import { boot } from '../boot'
 import { agreementTitle, contactWhatsapp, whatsappLink, whatsappMessage } from '../customer-card'
 import { dateText, money } from '../format'
 
@@ -40,6 +41,16 @@ const whatsapp = computed(() =>
     ? whatsappLink(digits.value, whatsappMessage({ customerName: card.value.customer_name, agreement: selected.value }))
     : null,
 )
+// Take payment (G50) is for Sales; when the boot data does not say, the server decides. Offered
+// only where a balance is known, i.e. Finance has verified the agreement's invoices (G43, G51).
+const canTakePayment = boot?.lists?.payment_notices ? Boolean(boot.lists.payment_notices.create) : true
+const payRoute = (row) => ({
+  name: 'payment-new',
+  query: {
+    agreement_doctype: row.doctype || (row.kind === 'construction' ? 'Sidra Construction Job' : 'Sidra Sale Contract'),
+    agreement: row.name,
+  },
+})
 const route = (row) => ({ name: row.kind === 'construction' ? 'construction-detail' : 'contract-detail', params: { name: row.name } })
 </script>
 
@@ -96,6 +107,7 @@ const route = (row) => ({ name: row.kind === 'construction' ? 'construction-deta
                 <dd v-else class="bj-muted">{{ row.construction.reason }}</dd>
               </div>
             </dl>
+            <RouterLink v-if="canTakePayment && row.balance" class="bj-btn cc__pay" :to="payRoute(row)">Take payment</RouterLink>
           </li>
         </ul>
 
