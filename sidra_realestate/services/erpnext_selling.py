@@ -356,7 +356,12 @@ def sync_selling(doctype: str, name: str):
 	if doctype not in (QUOTATION, CONTRACT):
 		frappe.throw(_("Only Sidra quotations and contracts have ERPNext Selling copies"))
 	sidra = frappe.get_doc(doctype, name)
-	sidra.check_permission("submit")
+	if doctype == CONTRACT and "Sidra Sales Manager" in frappe.get_roles():
+		# G48 moved contract confirmation (submit) to the General Manager; re-making the missing
+		# Selling copy of an already confirmed contract stays open to the Sales Manager.
+		sidra.check_permission("read")
+	else:
+		sidra.check_permission("submit")
 	if sidra.docstatus != 1:
 		frappe.throw(_("{0} is not submitted").format(name))
 	made = make_quotation(sidra) if doctype == QUOTATION else make_sales_order(sidra)
