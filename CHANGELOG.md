@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.98 — 30 Nov 2026
+
+- Monthly targets on Home (UX-10): a new page **Sidra Dashboard Targets** (General Manager) sets targets for signed sales and cash collected and limits for overdue balance and overdue construction milestones, with an amber band. Home shows each figure's state (On target / Close / Off target) with its target, marked **draft** until "Targets confirmed by Sidra management" is ticked. Until the page is saved, placeholder numbers apply: USD 150,000 sales, USD 60,000 collected, USD 20,000 overdue, 5 milestones.
+- On phones the header shows "ERPNext Desk" as an icon so the Berjaya wordmark keeps its place (UX-11).
+
 ## 0.1.97 — 29 Nov 2026
 
 - **Take payment and the Finance queue** (decision G50, `docs/PAYMENT-CAPTURE_v0.2.md`). Sales finds the agreement by name, phone, plot or contract, picks the installment the customer chose, enters amount, method, reference and date, and photographs the evidence: a **payment notice** (`Sidra Payment Notice`). Finance sees notices oldest first (bank and cash one by one, ZAAD and eDahab grouped by day), prepares a **draft** ERPNext Payment Entry from a notice and submits it in ERPNext; a matching submission confirms the notice, a mismatch is refused with the reason, and Finance can return a notice to Sales with a reason. Only the General Manager can cancel a Payment Entry linked to a notice, which sends it back to Reported. Confirmed notices give the receipt with ERPNext's standard Payment Entry print format and a WhatsApp message. A notice waiting more than one business day is a Needs attention item (`attention.payment_notice_items`). Berjaya creates draft Payment Entries only and never submits one.

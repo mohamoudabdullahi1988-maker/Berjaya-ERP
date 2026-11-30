@@ -65,8 +65,8 @@ Status values: `Open`, `In progress`, `In review`, `Done`. Update this table in 
 | UX-07 | 2 | B | `/berjaya` = General Manager role home with figures | Done (v0.1.84, v0.1.86; G46) |
 | UX-08 | 2 | B | One visual style for tiles and charts | In review (tiles v0.1.85; one-series charts in brand colour v0.1.91) |
 | UX-09 | 2 | A+B | One period control for the whole page | In review (presets drive every figure; custom keeps 12 months for headline tiles) |
-| UX-10 | 2 | A+B | KPI targets and RAG state | Open |
-| UX-11 | 2 | B | Lighter Desk entry on phones | Needs decision |
+| UX-10 | 2 | A+B | KPI targets and RAG state | In review (Sidra Dashboard Targets; placeholder numbers marked draft until confirmed) |
+| UX-11 | 2 | B | Lighter Desk entry on phones | In review (approved 30 Nov 2026) |
 | UX-12 | 3 | A+B | Needs attention → My work with owner and actions | In review (owner; Assign, Snooze, Resolve on Home) |
 | UX-13 | 3 | A | Overdue installments: fill or drop empty columns; add days overdue | In review |
 | UX-14 | 3 | B | Sales vs receipts as paired monthly bars | Done (v0.1.81; now on Home) |
