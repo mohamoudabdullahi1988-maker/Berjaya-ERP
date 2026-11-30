@@ -21,8 +21,6 @@ from sidra_realestate.tests.helpers import (
 	unique,
 )
 
-IGNORE_TEST_RECORD_DEPENDENCIES = ["Customer", "Company", "User", "Sidra Unit", "Sidra Contract Profile"]
-
 LOCAL = "0634123456"
 INTERNATIONAL = "+252634123456"
 FOREIGN = "+254712345678"
