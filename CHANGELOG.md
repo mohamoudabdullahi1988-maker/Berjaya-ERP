@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.99 — 30 Nov 2026
+
+- Payment notices follow-ups (G50): a notice waiting more than one business day now appears in Home's **Needs attention** for Finance, naming who reported it, with Assign, Snooze and Resolve; the **Today** page counts **Payments to confirm** (Finance) and **Payments returned to me** (Sales); and the **customer answer card** offers **Take payment** on each agreement whose verified balance is known, opening the payment form for that agreement.
+
 ## 0.1.98 — 30 Nov 2026
 
 - Monthly targets on Home (UX-10): a new page **Sidra Dashboard Targets** (General Manager) sets targets for signed sales and cash collected and limits for overdue balance and overdue construction milestones, with an amber band. Home shows each figure's state (On target / Close / Off target) with its target, marked **draft** until "Targets confirmed by Sidra management" is ticked. Until the page is saved, placeholder numbers apply: USD 150,000 sales, USD 60,000 collected, USD 20,000 overdue, 5 milestones.

@@ -22,6 +22,7 @@ from sidra_realestate.services.construction import CLOSED_STATUSES
 from sidra_realestate.services.quotation import GENERAL_MANAGER, SALES_MANAGER
 
 BERJAYA = "/berjaya"
+NOTICE = "Sidra Payment Notice"  # G50
 CONTRACT = "Sidra Sale Contract"
 JOB = "Sidra Construction Job"
 STAGE = "Sidra Project Stage"
@@ -268,6 +269,15 @@ def _sales(c):
 			c.company,
 		),
 		_installments_due_today(c),
+		_counted(
+			"returned_payments",
+			"Payments returned to me",
+			"Finance returned these payment notices with a reason",
+			NOTICE,
+			{"owner": c.user, "status": "Returned"},
+			c.company,
+			href=BERJAYA + "/payments?tab=mine",
+		),
 	]
 	return rules.panel("sales", _("Sales"), _("Follow-ups and dates for today."), items=items)
 
@@ -297,7 +307,18 @@ def _overdue_terms(c):
 def _finance(c):
 	if not rules.shows_finance(c.roles):
 		return None
-	items = [_overdue_terms(c)]
+	items = [
+		_overdue_terms(c),
+		_counted(
+			"payments_to_confirm",
+			"Payments to confirm",
+			"Payment notices from Sales waiting for Finance",
+			NOTICE,
+			{"status": "Reported", "reported_on": ("is", "set")},
+			c.company,
+			href=BERJAYA + "/payments?tab=queue",
+		),
+	]
 	if can_open_cashbook() and _can("Bank Transaction"):
 		items.append(
 			_counted(

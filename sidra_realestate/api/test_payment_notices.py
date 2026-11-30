@@ -580,3 +580,29 @@ class TestPaymentNotices(PaymentNoticeFixtures, IntegrationTestCase):
 		self.assertNotIn(name, self._attention())
 		self._reported_days_ago(name, 4)  # two business days, then two days off
 		self.assertIn(name, self._attention())
+
+	def test_today_counts_payments_for_finance_and_returns_for_sales(self):
+		from sidra_realestate.api.today import get_today
+
+		def items(user, panel):
+			with as_user(user):
+				panels = {p["key"]: p for p in get_today(company=COMPANY)["panels"]}
+			return {row["key"]: row for row in (panels.get(panel) or {}).get("items", []) if row}
+
+		name = self.report()
+		waiting = items(FINANCE, "finance")["payments_to_confirm"]
+		self.assertGreaterEqual(waiting["count"], 1)
+		self.assertEqual(waiting["href"], "/berjaya/payments?tab=queue")
+		self.assertNotIn("payments_to_confirm", items(REPORTER, "finance"))
+		before = items(REPORTER, "sales")["returned_payments"]["count"]
+		with as_user(FINANCE):
+			return_notice(name, "No such ZAAD transaction")
+		self.assertEqual(items(REPORTER, "sales")["returned_payments"]["count"], before + 1)
+
+	def test_attention_item_names_the_reporter(self):
+		name = self.report()
+		self._reported_days_ago(name, 3)
+		with patch.object(service, "holidays", return_value=None):  # every day counts
+			item = self._attention().get(name)
+		self.assertIsNotNone(item)
+		self.assertEqual((item["owner"], item["owner_role"]), (REPORTER, "Reported by"))

@@ -558,9 +558,14 @@ def executive_snapshot(company, currency, period, now=None):
 					},
 				}
 			)
-	decisions.sort(key=lambda item: (item["due_date"], item["reference"], item["id"]))
+	# G50: payment notices waiting more than one business day (Finance roles only; the current
+	# user's snoozed notices are already left out and counted in notice_snoozed).
+	from sidra_realestate.api.attention import open_assignees, payment_notice_items, snoozed
+
+	notice_items, notice_snoozed = payment_notice_items(company)
+	decisions.extend(notice_items)
+	decisions.sort(key=lambda item: (str(item["due_date"] or ""), item["reference"], item["id"]))
 	# UX-12: who has the item (open native assignments), and the current user's snoozes.
-	from sidra_realestate.api.attention import open_assignees, snoozed
 
 	assignees = {}
 	for doctype in {d["doctype"] for d in decisions}:
@@ -576,7 +581,7 @@ def executive_snapshot(company, currency, period, now=None):
 		d["assigned_to"] = assignees.get(d["reference"], [])
 		d["assigned_names"] = [names.get(u) or u for u in d["assigned_to"]]
 		d["owner_name"] = names.get(d.get("owner")) or d.get("owner")
-	snoozed_count = sum(1 for d in decisions if f"{d['doctype']}::{d['reference']}" in hidden)
+	snoozed_count = sum(1 for d in decisions if f"{d['doctype']}::{d['reference']}" in hidden) + notice_snoozed
 	decisions = [d for d in decisions if f"{d['doctype']}::{d['reference']}" not in hidden]
 	coverage = [rows["stage_exceptions"] is not None, rows["reservations_due"] is not None]
 	decision_data = unavailable(missing)

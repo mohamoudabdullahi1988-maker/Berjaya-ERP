@@ -102,3 +102,9 @@ test('a figure shows its target and state, marked draft until Sidra confirms (UX
   assert.equal(tiles.find((t) => t.key === 'due_next_30_days').target, null) // unavailable figure
   assert.equal(targetOf({ value: 1, kind: 'at_least', status: 'purple' }), null)
 })
+
+test('a payment notice names its reporter, not an engineer', async () => {
+  const { ownerText } = await import('../src/home.js')
+  assert.equal(ownerText({ owner: 'sales@example.com', owner_name: 'Sales Person', owner_role: 'Reported by' }), 'Reported by Sales Person')
+  assert.equal(ownerText({ owner: 'eng@example.com', owner_name: 'Eng' }), 'Engineer Eng')
+})

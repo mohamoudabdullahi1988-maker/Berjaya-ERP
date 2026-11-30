@@ -78,7 +78,8 @@ export function ownerText(item) {
   const assigned = item?.assigned_names?.length ? item.assigned_names : item?.assigned_to ?? []
   if (assigned.length) return `Assigned to ${assigned.join(', ')}`
   const owner = item?.owner_name || item?.owner
-  return owner ? `Engineer ${owner}` : 'No owner yet'
+  // A payment notice names its reporter (G50); construction items their engineer.
+  return owner ? `${item?.owner_role || 'Engineer'} ${owner}` : 'No owner yet'
 }
 
 const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`

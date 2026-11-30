@@ -197,6 +197,7 @@ def payment_notice_items(company=None):
 					f"received {row['received_on']}."
 				},
 				"owner": row["reported_by"],
+				"owner_role": "Reported by",
 				"owner_name": names.get(row["reported_by"]) or row["reported_by"],
 				"due_date": str(local_date(row["reported_on"])),
 				"next_action": "Prepare the draft payment and submit it in ERPNext, or return the notice with a reason.",
