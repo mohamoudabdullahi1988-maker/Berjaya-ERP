@@ -9,6 +9,10 @@ import ListStates from '../components/ListStates.vue'
 import StatePanel from '../components/StatePanel.vue'
 import { company } from '../company'
 import { dateText, money, monthText, shiftMonth, textValue } from '../format'
+import { boot } from '../boot'
+
+// Take payment (G50) is for Sales; when the boot data does not say, the server decides.
+const canTakePayment = boot?.lists?.payment_notices ? Boolean(boot.lists.payment_notices.create) : true
 
 // One calendar month of the agreed installment schedule, as the server reports it. Every
 // total on this page is the server's; the page adds nothing up.
@@ -86,6 +90,7 @@ watch([company, month], load, { immediate: true })
           <span class="lucide-chevron-right" aria-hidden="true" />
         </button>
         <button type="button" class="bj-btn" :disabled="loading" @click="load">Refresh</button>
+        <RouterLink v-if="canTakePayment" class="bj-btn bj-btn--primary" :to="{ name: 'payment-new' }">Take payment</RouterLink>
       </div>
     </header>
     <ListInsights :rows="events" group="date_state" :columns="[{field:'contract_id',label:'Contract'},{field:'due_date',label:'Due date'},{field:'date_state',label:'Date state'},{field:'amount',label:'Amount'},{field:'currency',label:'Currency'}]" :busy="loading || !!error" />

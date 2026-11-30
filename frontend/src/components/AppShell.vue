@@ -35,7 +35,7 @@ const linePage = (name, label) => ({ key: name, label, to: { name }, show: () =>
 const CHILDREN = {
   executive: [], // G46: the Live dashboard is folded into Executive
   'construction-hub': [{ ...page('construction', 'Jobs'), list: 'jobs' }, list('construction_quotations'), list('boq_revisions'), list('variations'), list('inspections'), list('risks'), linePage('design', 'Design & Engineering'), list('design_jobs')],
-  realestate: [{ ...page('properties', 'Units'), list: 'units' }, list('reservations'), list('sale_quotations'), { ...page('contracts', 'Land Contracts'), list: 'contracts' }, list('title_transfers'), page('collections', 'Collections'), linePage('brokerage', 'Brokerage')],
+  realestate: [{ ...page('properties', 'Units'), list: 'units' }, list('reservations'), list('sale_quotations'), { ...page('contracts', 'Land Contracts'), list: 'contracts' }, list('title_transfers'), page('collections', 'Collections'), page('payments', 'Payments', 'collections'),linePage('brokerage', 'Brokerage')],
   'crm-hub': [list('leads'), list('opportunities'), list('customers'), list('contacts'), list('addresses'), list('kyc')],
   'finance-hub': [page('finance', 'Ledger and invoices'), page('cashbook', 'Cashbook & Reconciliation')],
   setup: [list('profiles'), list('clauses'), list('imports'), list('contract_settings')],

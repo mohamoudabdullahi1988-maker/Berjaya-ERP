@@ -66,6 +66,10 @@ const routes = [
   { path: '/contracts/:name/edit', name: 'contract-edit', component: () => import('./pages/ContractEdit.vue'), meta: { list: 'contracts', section: 'contracts' } },
   { path: '/contracts/:name', name: 'contract-detail', component: () => import('./pages/ContractDetail.vue'), meta: { section: 'contracts' } },
   { path: '/collections', name: 'collections', component: () => import('./pages/Collections.vue'), meta: { section: 'collections' } },
+  // Payment notices (G50): Sales reports, Finance confirms in ERPNext. The server checks each call.
+  { path: '/payments', name: 'payments', component: () => import('./pages/Payments.vue'), meta: { section: 'collections' } },
+  { path: '/payments/new', name: 'payment-new', component: () => import('./pages/PaymentNew.vue'), meta: { section: 'collections' } },
+  { path: '/payments/:name', name: 'payment-detail', component: () => import('./pages/PaymentDetail.vue'), meta: { section: 'collections' } },
   { path: '/construction', name: 'construction', component: () => import('./pages/Construction.vue'), meta: { list: 'jobs', section: 'construction' } },
   { path: '/construction/:name', name: 'construction-detail', component: () => import('./pages/ConstructionDetail.vue'), meta: { section: 'construction' } },
   { path: '/finance', name: 'finance', component: () => import('./pages/Finance.vue'), meta: { section: 'finance' } },
