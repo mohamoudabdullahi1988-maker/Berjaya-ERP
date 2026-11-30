@@ -691,6 +691,21 @@ def answer(url):
 			"links": None,
 		},
 	}
+	if method == "customer_card.get_customer_card":
+		customer = query["customer"][0]
+		return 200, {
+			"message": {
+				"customer": customer,
+				"customer_name": customer,
+				"today": "2026-11-24",
+				"contact": None,
+				"contact_reason": "No primary contact is recorded for this customer.",
+				"agreements": [],
+				"unavailable": [],
+				"truncated": [],
+				"limit": 50,
+			}
+		}
 	if method == "due_today.get_due_list":
 		return 200, {
 			"message": {
