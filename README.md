@@ -10,7 +10,9 @@ Current version: **v0.1.94** on `develop` — see [CHANGELOG.md](CHANGELOG.md) f
 
 | File | What it is |
 | --- | --- |
-| [Current workspace decision and work split](docs/DECISIONS-AND-GATES_v0.5.md) | Staff dashboards, transaction workflow and the Claude Code / Codex work split (G39) |
+| [Current work split](docs/DECISIONS-AND-GATES_v0.6.md) | Claude Code owns all Berjaya work (G47); first survey usability batch |
+| [Workspace decision](docs/DECISIONS-AND-GATES_v0.5.md) | Staff dashboards and transaction workflow (G39) |
+| [Payment capture spec](docs/PAYMENT-CAPTURE_v0.2.md) | Take payment and Finance confirmation (approved, G50) |
 | [Delivery handover and decisions G36–G44](docs/DECISIONS-AND-GATES_v0.3.md) | Berjaya dashboard, ERPNext Projects, Assets, house stores and Desk access |
 | [CLAUDE.md](CLAUDE.md) | Standing instructions for Claude Code |
 | [docs/HANDOVER_v1.0.md](docs/HANDOVER_v1.0.md) | Handover to Claude Code: roles, rules, decisions, plan, acceptance cases, first tasks |
