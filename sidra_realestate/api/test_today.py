@@ -24,8 +24,6 @@ from sidra_realestate.tests.helpers import (
 	unique,
 )
 
-IGNORE_TEST_RECORD_DEPENDENCIES = ["Sidra Unit", "Customer", "Company", "Sidra Sale Contract"]
-
 
 def _panels(result):
 	return {panel["key"]: panel for panel in result["panels"]}
