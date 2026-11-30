@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.94 — 29 Nov 2026
+
+- **Today** page (`/berjaya/today`, in the menu after Home; staff survey, 21 Nov 2026): what this person should act on today, as counts that open the matching list. My tasks; Approvals by approval right (contracts to confirm, quotation discounts, stages to certify, BOQ revisions, variations, inspections, buyer KYC, KYC access requests); Sales (my open leads, reservations and quotations expiring in 3 days, my draft contracts, installments due today); Finance (overdue invoice terms, bank statement lines not yet matched, and the three reports Finance asked for first). Counts the user cannot read are left out, never shown as 0; no amounts are shown. New `api/today.py`; the overdue report's row filter moves to `delivery_dashboard.overdue_term_rows` so both use the same rows. Design note `docs/TODAY-PAGE_v0.1.md`.
 ## 0.1.93 — 29 Nov 2026
 
 - **Customer answer card** at the top of the Customer page (staff survey, 21 Nov 2026): every agreement the user can read, as "Plot · contract or job · type · status", with agreed value, remaining balance and last receipt from Finance-verified invoice links (G43), next payment and payments scheduled before today, and house progress with the latest certified stage. Missing figures show a short reason, never zero. **Send on WhatsApp** opens a ready-written message with only the figures that exist, for staff to send by hand; numbers are used only when stored in international form. Sales sees balances through agreements it can read, without Sales Invoice read (decision G51). New `api/customer_card.py`; design note `docs/CUSTOMER-CARD_v0.1.md`.
