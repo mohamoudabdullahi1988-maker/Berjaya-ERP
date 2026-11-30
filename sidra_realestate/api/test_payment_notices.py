@@ -179,6 +179,9 @@ class PaymentNoticeFixtures:
 						"doctype": "Sales Invoice",
 						"company": COMPANY,
 						"customer": BUYER,
+						# Keep the Mogadishu business date: without set_posting_time ERPNext resets
+						# posting_date to the server's date, which can fall after due_date.
+						"set_posting_time": 1,
 						"posting_date": self.day,
 						"due_date": self.day,
 						"currency": "USD",
