@@ -125,7 +125,10 @@ class TestExecutiveDashboard(IntegrationTestCase):
 		for key in ("cash_collected", "overdue_balance", "projects_on_schedule"):
 			self.assertFalse(metrics[key]["available"])
 			self.assertNotIn("value", metrics[key])
-		self.assertIsNone(metrics["sales_value"]["target"])
+		# UX-10 (Mohamoud, 30 Nov 2026): placeholder targets are allowed only while marked draft, so a
+		# target nobody confirmed is never presented as an approved one.
+		target = metrics["sales_value"]["target"]
+		self.assertTrue(target is None or target["draft"] is True, target)
 		self.assertEqual(metrics["sales_value"]["value"], "0.00")
 		self.assertEqual(metrics["due_next_30_days"]["value"], "0.00")
 		self.assertFalse(metrics["due_next_30_days"]["expected_receipts"]["available"])
