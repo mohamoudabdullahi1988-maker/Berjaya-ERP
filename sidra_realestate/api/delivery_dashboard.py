@@ -137,11 +137,12 @@ def verify_agreement_invoice(company, agreement_type, agreement, sales_invoice):
 	return verify_invoice(company, agreement_type, agreement, sales_invoice)
 
 
-@frappe.whitelist(methods=["GET"])
-def overdue_installments(company, start=0):
-	scope = _scope(company)
-	today = getdate(nowdate())
-	start = max(0, cint(start))
+def overdue_term_rows(company, today):
+	"""Unpaid payment terms of posted sales invoices due before `today`, oldest first.
+
+	Runs the native Accounts Receivable report, so its report permission applies (PermissionError
+	otherwise). Shared by the overdue report below and the Today page's count.
+	"""
 	data = _run("Accounts Receivable", {"company": company, "report_date": str(today)}, payment_terms=True)
 	rows = [
 		{
@@ -162,6 +163,15 @@ def overdue_installments(company, start=0):
 		and row.get("outstanding", 0) > 0
 	]
 	rows.sort(key=lambda row: (getdate(row["due_date"]), row["invoice"]))
+	return rows
+
+
+@frappe.whitelist(methods=["GET"])
+def overdue_installments(company, start=0):
+	scope = _scope(company)
+	today = getdate(nowdate())
+	start = max(0, cint(start))
+	rows = overdue_term_rows(company, today)
 	page = _page(rows[start:], start)
 	agreements = visible_agreements(company, sorted({row["invoice"] for row in page["rows"]}))
 	for row in page["rows"]:
