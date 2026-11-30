@@ -74,4 +74,8 @@ class TestLivePeriod(IntegrationTestCase):
 			before = get_crm_live(COMPANY, str(add_days(today(), -90)), str(add_days(today(), -30)))
 		self.assertIn(lead.name, {r["name"] for r in now["leads"]["rows"]})  # newest first
 		self.assertNotIn(lead.name, {r["name"] for r in before["leads"]["rows"]})
-		self.assertIn(len(before["leads"]["months"]), (3, 4))  # every month the 60 days touch
+		# Every calendar month the window touches: 2 to 4 depending on today's date.
+		start = getdate(before["period"]["from"])
+		end = getdate(before["period"]["to"])
+		touched = (end.year - start.year) * 12 + end.month - start.month + 1
+		self.assertEqual(len(before["leads"]["months"]), touched)
