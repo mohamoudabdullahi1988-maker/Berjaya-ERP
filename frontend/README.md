@@ -40,7 +40,7 @@ offer a Workflow window with their recorded progress.
 | `/berjaya/dashboard` | `api.staff_dashboard.get_dashboard` |
 | `/berjaya/properties`, `/properties/price-history` | Sidra Unit; Sidra Unit Price History |
 | `/berjaya/customers`, `/customers/kyc` | Customer (with related records); Sidra Customer KYC |
-| `/berjaya/sales/reservations`, `/sales/quotations` | Sidra Reservation; Sidra Sale Quotation |
+| `/berjaya/sales/reservations`, `/sales/reservations/new`, `/sales/quotations`, `/sales/quotations/new` | Sidra Reservation (service-backed create); Sidra Sale Quotation |
 | `/berjaya/contracts`, `/contracts/title-transfers` | Sidra Sale Contract (workflow window: `api.record_workflow.get_timeline`); Sidra Title Transfer |
 | `/berjaya/collections` | `api.staff_dashboard.get_installment_calendar` |
 | `/berjaya/construction` and `/quotations`, `/boq-revisions`, `/variations`, `/inspections` | Sidra Construction Job and its work records |

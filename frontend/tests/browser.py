@@ -38,7 +38,11 @@ BOOT = {
 		)
 	],
 	"lists": {
-		key: {"read": True, "create": key in ("reservations", "contracts", "jobs")}
+		key: {
+			"read": True,
+			"create": key in ("contracts", "jobs", "sale_quotations"),
+			**({"reserve": True} if key == "reservations" else {}),
+		}
 		for key in (
 			"units",
 			"price_history",
@@ -409,6 +413,16 @@ RECEIPTS = [
 	},
 ]
 BUYER = "Synthetic Buyer One"
+QUOTATION_FORM_LAYOUT = [
+	{
+		"title": "Quotation",
+		"fields": [
+			{"fieldname": "customer", "label": "Customer", "fieldtype": "Link", "options": "Customer", "editable": True, "reqd": True},
+			{"fieldname": "company", "label": "Company", "fieldtype": "Link", "options": "Company", "editable": True},
+			{"fieldname": "quotation_date", "label": "Date", "fieldtype": "Date", "editable": True},
+		],
+	}
+]
 RECORDS = {
 	"Sidra Construction Job": [JOB],
 	"Sales Invoice": INVOICES,
@@ -528,6 +542,41 @@ RECORDS = {
 				for i in range(1, 5)
 			],
 		},
+		{
+			"name": "SSQ-2026-00007",
+			"customer": "Synthetic Client",
+			"company": COMPANY,
+			"currency": "USD",
+			"status": "Draft",
+			"quotation_date": "2026-11-28",
+			"valid_until": "2026-12-05",
+			"listed_total": 9000,
+			"discount_amount": 0,
+			"cash_total": 9000,
+			"discount_approval": "Not Needed",
+			"discount_approved_by": None,
+			"discount_approved_on": None,
+			"contract_profile": "Profile A",
+			"installments": 12,
+			"installment_total": 9900,
+			"down_payment": 900,
+			"balance": 9000,
+			"due_day": 5,
+			"grace_months": 1,
+			"notes": None,
+			"docstatus": 0,
+			"units": [
+				{
+					"name": "q2",
+					"unit": "SYN-B-007",
+					"scheme": "Synthetic Gardens",
+					"listed_price": 9000,
+					"cash_price": 9000,
+					"installment_price": 9900,
+				}
+			],
+			"schedule": [],
+		},
 	],
 	"Sidra Title Transfer": [
 		{
@@ -632,6 +681,24 @@ RECORDS = {
 	],
 }
 RECORDS["Sidra Sale Contract"] = list(CONTRACTS.values())
+RECORDS["Sidra Unit"] = [
+	{
+		"name": "SYN-A-014",
+		"unit_code": "SYN-A-014",
+		"scheme": "Synthetic Gardens",
+		"company": COMPANY,
+		"status": "Available",
+		"cash_price": 10500,
+	},
+	{
+		"name": "SYN-C-002",
+		"unit_code": "SYN-C-002",
+		"scheme": "Synthetic Gardens",
+		"company": COMPANY,
+		"status": "Available",
+		"cash_price": 12000,
+	},
+]
 
 
 def answer(url):
@@ -654,10 +721,28 @@ def answer(url):
 			}
 		}
 	if method == "forms.get_form":
-		doctype, name = query["doctype"][0], query["name"][0]
+		doctype = query["doctype"][0]
+		name = query.get("name", [None])[0]
+		if not name:
+			if doctype != "Sidra Sale Quotation":
+				return 404, {"exception": "frappe.exceptions.DoesNotExistError: not found"}
+			return 200, {
+				"message": {
+					"doctype": doctype,
+					"name": None,
+					"is_new": True,
+					"modified": None,
+					"values": {"company": COMPANY, "customer": BUYER, "quotation_date": "2026-12-01"},
+					"actions": [],
+					"permissions": {"create": True, "write": True},
+					"layout": QUOTATION_FORM_LAYOUT,
+					"notes": [],
+				}
+			}
 		row = next((r for r in RECORDS[doctype] if r["name"] == name), None)
 		if row is None:
 			return 404, {"exception": "frappe.exceptions.DoesNotExistError: not found"}
+		editable = doctype == "Sidra Sale Quotation" and row.get("docstatus") == 0
 		return 200, {
 			"message": {
 				"doctype": doctype,
@@ -665,8 +750,8 @@ def answer(url):
 				"modified": "2026-11-24 09:00:00",
 				"values": row,
 				"actions": [],
-				"permissions": {},
-				"layout": [],
+				"permissions": {"write": True} if editable else {},
+				"layout": QUOTATION_FORM_LAYOUT if doctype == "Sidra Sale Quotation" else [],
 				"notes": [],
 			}
 		}
@@ -906,12 +991,21 @@ def kyc(page):
 
 def sales(page):
 	expect(page.get_by_role("heading", name="Reservations")).to_be_visible()  # /sales opens its first list
-	expect(page.get_by_role("link", name="New", exact=True)).to_have_attribute(
+	expect(page.get_by_role("link", name="New reservation", exact=True)).to_have_attribute(
 		"href", "/berjaya/sales/reservations/new"
 	)
+	expect(page.get_by_role("link", name="New", exact=True)).to_have_count(0)
 	page.get_by_role("link", name="SRES-2026-00009").click()
 	expect(page.get_by_role("heading", name="SRES-2026-00009")).to_be_visible()
 	expect(page.get_by_text("Active").first).to_be_visible()
+
+
+def reservation_new(page):
+	expect(page.get_by_role("heading", name="New reservation")).to_be_visible()
+	expect(page.get_by_text("Hold an available plot or house")).to_be_visible()
+	expect(page.locator("#reserve-unit option", has_text="SYN-A-014")).to_have_count(1)
+	expect(page.locator("#reserve-customer option", has_text=BUYER)).to_have_count(1)
+	expect(page.get_by_role("button", name="Reserve unit")).to_be_visible()
 
 
 def quotation(page):
@@ -919,6 +1013,20 @@ def quotation(page):
 	expect(page.get_by_text("USD 10,000.00").first).to_be_visible()
 	expect(page.locator(".bj-table--stack tbody tr")).to_have_count(5)  # 1 unit row + 4 schedule rows
 	expect(page.get_by_role("link", name="New", exact=True)).to_have_count(0)
+	expect(page.get_by_role("link", name="Edit", exact=True)).to_have_count(0)  # issued is frozen
+
+
+def quotation_new(page):
+	expect(page.get_by_role("heading", name="New sale quotation")).to_be_visible()
+	expect(page.get_by_role("link", name="Quotations", exact=True)).to_have_attribute("href", "/berjaya/sales/quotations")
+	expect(page.get_by_role("button", name="Create")).to_be_visible()
+
+
+def quotation_edit(page):
+	expect(page.get_by_role("heading", name="SSQ-2026-00007")).to_be_visible()
+	expect(page.get_by_role("link", name="Edit", exact=True)).to_have_attribute(
+		"href", "/berjaya/sales/quotations/SSQ-2026-00007/edit"
+	)
 
 
 def titles(page):
@@ -1002,7 +1110,10 @@ def main():
 			check(page, width, "customers", "/customers", customers)
 			check(page, width, "kyc", "/customers/kyc/Synthetic%20Buyer%20One", kyc)
 			check(page, width, "sales", "/sales", sales)
+			check(page, width, "reservation-new", "/sales/reservations/new", reservation_new)
 			check(page, width, "sale-quotation", "/sales/quotations/SSQ-2026-00002", quotation)
+			check(page, width, "sale-quotation-new", "/sales/quotations/new", quotation_new)
+			check(page, width, "sale-quotation-edit", "/sales/quotations/SSQ-2026-00007", quotation_edit)
 			check(page, width, "title-transfers", "/contracts/title-transfers", titles)
 			check(
 				page,

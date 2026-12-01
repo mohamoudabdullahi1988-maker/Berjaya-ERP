@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
-import { canCreate, canOpen, canRead } from './boot'
+import { canCreate, canOpen, canRead, canReserve } from './boot'
 import { GENERIC, RECORDS, SECTIONS, detailRoute, listRoute } from './records'
 
 const RecordList = () => import('./pages/RecordList.vue')
@@ -20,7 +20,7 @@ const generic = GENERIC.flatMap((key) => [
 // Create and edit pages for every list the server's form engine serves (G23), and the generic
 // record page for a list whose list is a page of its own (units).
 const forms = Object.keys(RECORDS)
-  .filter((key) => RECORDS[key].form && !RECORDS[key].single)
+  .filter((key) => RECORDS[key].form && !RECORDS[key].single && !RECORDS[key].reserveRoute)
   .flatMap((key) => [
     { path: RECORDS[key].formPaths?.new ?? `${RECORDS[key].path}/new`, name: `${key}-new`, component: RecordEdit, meta: { list: key, section: RECORDS[key].section, create: true } },
     { path: RECORDS[key].formPaths?.edit ?? `${RECORDS[key].path}/:name/edit`, name: `${key}-edit`, component: RecordEdit, meta: { list: key, section: RECORDS[key].section } },
@@ -60,6 +60,8 @@ const routes = [
   { path: '/properties', name: 'properties', component: () => import('./pages/Properties.vue'), meta: { list: 'units', section: 'properties' } },
   { path: '/customers-section', name: 'customers', redirect: () => firstList('customers') },
   { path: '/sales', name: 'sales', redirect: () => firstList('sales') },
+  // G53: a reservation is created by the guarded service, not by the generic record form.
+  { path: '/sales/reservations/new', name: 'reservations-new', component: () => import('./pages/ReservationNew.vue'), meta: { list: 'reservations', section: 'sales', reserve: true } },
   { path: '/setup', name: 'setup', redirect: () => firstList('setup') },
   { path: '/contracts', name: 'contracts', component: () => import('./pages/Contracts.vue'), meta: { list: 'contracts', section: 'contracts' } },
   { path: '/contracts/new', name: 'contract-new', component: () => import('./pages/ContractEdit.vue'), meta: { list: 'contracts', section: 'contracts', create: true } },
@@ -96,6 +98,7 @@ router.beforeEach((to) => {
   // Workspace APIs enforce record access for each report source.
   if (to.meta.showcase) return true
   if (to.meta.list && !canRead(to.meta.list)) return { name: 'no-access' }
+  if (to.meta.reserve && !canReserve(to.meta.list)) return { name: 'no-access' }
   if (to.meta.create && !canCreate(to.meta.list)) return { name: 'no-access' }
   if (canOpen(to.meta.section ?? to.name)) return true
   return { name: 'no-access' }

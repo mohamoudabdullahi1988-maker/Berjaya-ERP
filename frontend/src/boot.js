@@ -20,3 +20,8 @@ export function canRead(list) {
 export function canCreate(list) {
   return Boolean(boot?.lists?.[list]?.create)
 }
+
+/** A service-backed create path (Sidra Reservation is made by `reserve_unit`, not a form). */
+export function canReserve(list) {
+  return Boolean(boot?.lists?.[list]?.reserve)
+}

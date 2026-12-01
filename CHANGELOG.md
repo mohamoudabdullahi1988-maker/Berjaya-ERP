@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.100 — 1 Dec 2026
+
+- **Sales screens become editable in Berjaya** (work order G53; design note `docs/SALES-EDITABILITY_v0.1.md`). A new `/berjaya/sales/reservations/new` page creates a reservation through the existing guarded `reserve_unit` service, so the unit lock and service-only DocType stay intact. The boot now sends a `reserve` flag for Sales User / Sales Manager with read access to reservations, units and customers, and the list shows **New reservation**. Sidra Sale Quotation keeps its Berjaya create/edit form; browser flows now verify New, draft Edit and the frozen issued quotation. No contract, money, discount, approval, posting or workflow rule changed.
+
 ## 0.1.99 — 30 Nov 2026
 
 - Payment notices follow-ups (G50): a notice waiting more than one business day now appears in Home's **Needs attention** for Finance, naming who reported it, with Assign, Snooze and Resolve; the **Today** page counts **Payments to confirm** (Finance) and **Payments returned to me** (Sales); and the **customer answer card** offers **Take payment** on each agreement whose verified balance is known, opening the payment form for that agreement.

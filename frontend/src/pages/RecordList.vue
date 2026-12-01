@@ -4,7 +4,7 @@ import ListInsights from '../components/ListInsights.vue'
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { canCreate } from '../boot'
+import { canCreate, canReserve } from '../boot'
 import { company, currencyOf } from '../company'
 import CompanyPicker from '../components/CompanyPicker.vue'
 import FieldValue from '../components/FieldValue.vue'
@@ -86,7 +86,10 @@ const selected = ref([])
       </div>
       <div class="bj-toolbar">
         <CompanyPicker v-if="config.company" />
-        <RouterLink v-if="newLink && config.form" class="bj-btn bj-btn--primary" :to="{ name: `${key}-new` }">
+        <RouterLink v-if="config.reserveRoute && canReserve(key)" class="bj-btn bj-btn--primary" :to="{ name: `${key}-new` }">
+          <span class="lucide-plus" aria-hidden="true" />New reservation
+        </RouterLink>
+        <RouterLink v-else-if="newLink && config.form" class="bj-btn bj-btn--primary" :to="{ name: `${key}-new` }">
           <span class="lucide-plus" aria-hidden="true" />New
         </RouterLink>
         <a v-else-if="newLink" class="bj-btn bj-btn--primary" :href="newLink">

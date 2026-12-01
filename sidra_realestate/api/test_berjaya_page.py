@@ -13,6 +13,7 @@ from sidra_realestate.tests.helpers import (
 	OUTSIDER,
 	PROJECT_MANAGER,
 	SALES_MANAGER,
+	SALES_USER,
 	as_user,
 	ensure_base_records,
 )
@@ -73,6 +74,19 @@ class TestBerjayaPage(IntegrationTestCase):
 				)
 		self.assertTrue(lists["jobs"]["read"])
 		self.assertFalse(lists["kyc"]["read"], "KYC is for sales staff and the General Manager")
+
+	def test_reservation_create_flag_follows_the_service_not_the_doctype(self):
+		# Sidra Reservation grants no DocType create permission: it is made by `reserve_unit`,
+		# which locks the unit. The boot tells the interface which create path to show.
+		for user in (SALES_USER, SALES_MANAGER):
+			with as_user(user):
+				lists = page.get_boot()["lists"]
+				self.assertTrue(lists["reservations"]["reserve"], user)
+				self.assertFalse(lists["reservations"]["create"], user)
+		with as_user(PROJECT_MANAGER):
+			lists = page.get_boot()["lists"]
+			self.assertFalse(lists["reservations"]["reserve"])
+			self.assertFalse(lists["reservations"]["create"])
 
 	def test_boot_lists_only_readable_unit_fields(self):
 		with as_user(SALES_MANAGER):

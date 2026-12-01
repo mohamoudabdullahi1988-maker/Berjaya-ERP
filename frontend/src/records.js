@@ -420,6 +420,8 @@ export const RECORDS = {
     noun: 'reservations',
     doctype: 'Sidra Reservation',
     path: '/sales/reservations',
+    // Created with the guarded reserve_unit service, not by editing the record directly.
+    reserveRoute: true,
     icon: 'lucide-bookmark',
     company: true,
     orderBy: 'creation desc',

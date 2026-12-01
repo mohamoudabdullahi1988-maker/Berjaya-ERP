@@ -20,6 +20,7 @@ from frappe import _
 from sidra_realestate import branding
 from sidra_realestate.api.cashbook import can_open as can_open_cashbook
 from sidra_realestate.api.shell import is_staff
+from sidra_realestate.services.reservations import RESERVE_ROLES
 
 no_cache = 1
 
@@ -118,6 +119,16 @@ def _can_create(doctype) -> bool:
 	return bool(frappe.has_permission(doctype, "create"))
 
 
+def _can_reserve(readable: dict) -> bool:
+	"""A reservation is made by the guarded service, never by a DocType create form (G53)."""
+	return bool(
+		readable.get("reservations")
+		and readable.get("units")
+		and readable.get("customers")
+		and bool(set(frappe.get_roles()) & set(RESERVE_ROLES))
+	)
+
+
 def get_boot() -> dict:
 	"""What the signed-in user's session allows. Call only for Sidra staff."""
 	user = frappe.session.user
@@ -157,9 +168,14 @@ def get_boot() -> dict:
 			else next(iter(currencies), None)
 		),
 		"nav": nav,
-		# What the user may do with each list. Create opens Desk's own form, which checks again.
+		# What the user may do with each list. Create opens Berjaya's form, which checks again.
+		# `reserve` is the service-backed create path for Sidra Reservation (G53).
 		"lists": {
-			key: {"read": readable[key], "create": readable[key] and _can_create(doctype)}
+			key: {
+				"read": readable[key],
+				"create": readable[key] and _can_create(doctype),
+				**({"reserve": _can_reserve(readable)} if key == "reservations" else {}),
+			}
 			for key, doctype in LISTS.items()
 		},
 		"properties": {"readable_fields": readable_unit_fields},
