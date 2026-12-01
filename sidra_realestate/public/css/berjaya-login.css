@@ -15,7 +15,6 @@ body[data-path='login'] {
 	background: var(--bj-charcoal);
 }
 
-/* The page behind the card: charcoal, with the three brand bars as a quiet ground. */
 body[data-path='login'] .page-content-wrapper,
 body[data-path='login'] main,
 body[data-path='login'] .page_content {

@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 
 import { boot, canOpen, canRead, navItems } from '../boot'
 import { PRODUCT_NAME } from '../brand'
+import brandIcon from '../../../sidra_realestate/public/images/berjaya-icon.png'
 import { RECORDS, listRoute } from '../records'
 
 const ICONS = {
@@ -79,7 +80,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 
     <aside class="nav" :class="{ 'nav--open': navDrawer }" aria-label="Main navigation">
       <div class="nav__brand">
-        <span class="nav__mark" aria-hidden="true"><i /><i /><i /></span>
+        <img class="nav__mark" :src="brandIcon" :alt="navCollapsed ? PRODUCT_NAME : ''" width="30" height="30" />
         <span class="nav__wordmark">{{ PRODUCT_NAME }}</span>
       </div>
 
@@ -182,26 +183,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   flex: none;
 }
 .nav__mark {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 3px;
-  height: 18px;
+  width: 30px;
+  height: 30px;
   flex: none;
-}
-.nav__mark i {
-  width: 5px;
-  border-radius: 1px;
-  background: var(--bj-terracotta-light);
-}
-.nav__mark i:nth-child(1) {
-  height: 9px;
-}
-.nav__mark i:nth-child(2) {
-  height: 18px;
-  background: var(--bj-terracotta);
-}
-.nav__mark i:nth-child(3) {
-  height: 13px;
 }
 .nav__wordmark,
 .bar__wordmark {
