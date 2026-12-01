@@ -4,13 +4,13 @@
 
 Custom Frappe app that runs Sidra Homes' business on **ERPNext v16**: land and house sales, Murabaha / installment contracts with configurable contract profiles, title transfer tracking, construction projects (full build, design, inspection) and land brokerage.
 
-Current version: **v0.1.99** on `develop` — see [CHANGELOG.md](CHANGELOG.md) for what each release contains.
+Current version: **v0.1.99** on `develop` (**v0.1.98** released on `main`) — see [CHANGELOG.md](CHANGELOG.md) for what each release contains.
 
 ## Documents
 
 | File | What it is |
 | --- | --- |
-| [Current work split](docs/DECISIONS-AND-GATES_v0.6.md) | Claude Code owns all Berjaya work (G47); first survey usability batch |
+| [Current ownership and work order](docs/DECISIONS-AND-GATES_v0.7.md) | OpenCode owns implementation (G52); next: make the read-only screens editable, starting with Sales |
 | [Workspace decision](docs/DECISIONS-AND-GATES_v0.5.md) | Staff dashboards and transaction workflow (G39) |
 | [Payment capture spec](docs/PAYMENT-CAPTURE_v0.2.md) | Take payment and Finance confirmation (approved, G50) |
 | [Delivery handover and decisions G36–G44](docs/DECISIONS-AND-GATES_v0.3.md) | Berjaya dashboard, ERPNext Projects, Assets, house stores and Desk access |
@@ -100,4 +100,4 @@ Phase order agreed 5 Nov 2026 (see handover section 5).
 | v0.6.0 | 5. Finance | Approved ERPNext financial integrations |
 | v1.0.0 | 6. Release | Gap assessment, fixes, deployment |
 
-Roles: ChatGPT owns architecture, specifications and review; Claude Code owns implementation and tests; Mohamoud / Sidra management approve.
+Roles: ChatGPT owns architecture, specifications and review; OpenCode owns implementation and tests (G52); Mohamoud / Sidra management approve.
