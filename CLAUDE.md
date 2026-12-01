@@ -1,6 +1,6 @@
 # CLAUDE.md — Berjaya-ERP
 
-Start with [the current work split](docs/DECISIONS-AND-GATES_v0.6.md) and [workspace decision G39](docs/DECISIONS-AND-GATES_v0.5.md) and read the [delivery handover](docs/DECISIONS-AND-GATES_v0.3.md). Read [v0.2](docs/DECISIONS-AND-GATES_v0.2.md) for existing decisions and financial gates, plus `docs/SREMS-SRS_v2.0-DRAFT.md`, `docs/CLAUDE-CODE-HANDOFF_v2.0.md` and `docs/HANDOVER_v1.0.md` for the underlying requirements and controls.
+Start with [the current ownership and work order](docs/DECISIONS-AND-GATES_v0.7.md) and [workspace decision G39](docs/DECISIONS-AND-GATES_v0.5.md) and read the [delivery handover](docs/DECISIONS-AND-GATES_v0.3.md). Read [v0.2](docs/DECISIONS-AND-GATES_v0.2.md) for existing decisions and financial gates, plus `docs/SREMS-SRS_v2.0-DRAFT.md`, `docs/CLAUDE-CODE-HANDOFF_v2.0.md` and `docs/HANDOVER_v1.0.md` for the underlying requirements and controls.
 
 ## Project
 - Custom Frappe app `sidra_realestate` on **ERPNext v16 / Frappe v16**, Python 3.14, Node 24, MariaDB 11.8. Pinned patch versions: see `docs/ENVIRONMENT_v0.1.md`.
@@ -16,8 +16,8 @@ Users see **Berjaya** as the software and **Sidra** as the company using it. Tes
 
 ## Roles
 
-- Claude Code owns all Berjaya work (decision G47, 29 Nov 2026): the Berjaya workspaces and Home, report queries, transaction shortcuts, ERPNext Desk access and the native ERPNext Projects/Tasks foundation for Construction. It may split work across parallel Claude workers, one `feature/` branch and PR each.
-- Codex is no longer on the project.
+- OpenCode owns all Berjaya implementation, tests and pull requests from 1 Dec 2026 (decision G52). It may split work across its own workers, one `feature/` branch and PR each.
+- Claude Code is no longer the owner; Codex remains retired (G47).
 - Mohamoud / Sidra management owns business decisions and final approval.
 
 ## Hard rules
@@ -43,4 +43,4 @@ bench --site sidra.local export-fixtures --app sidra_realestate
 
 ## Next task
 
-See the [v0.6 work split](docs/DECISIONS-AND-GATES_v0.6.md): the first usability batch from the staff survey (customer answer card, Due today with WhatsApp, Today page) and building the approved [payment capture spec](docs/PAYMENT-CAPTURE_v0.2.md) (G50). The Construction pilot of [issue #15](https://github.com/mohamoudabdullahi1988-maker/Berjaya-ERP/issues/15) remains: populating the guarded test-site pilot and adopting fictional Construction jobs. Branch from `develop` and check for related open PRs and branches before starting.
+See the [v0.7 work order](docs/DECISIONS-AND-GATES_v0.7.md): make the read-only Berjaya screens editable, starting with Sales (Sidra Reservation and Sidra Sale Quotation), so Desk can be dropped for non-admin roles. The General Manager home is already built (G46). Branch from `develop` and check for related open PRs and branches before starting.
