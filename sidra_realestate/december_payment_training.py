@@ -11,8 +11,7 @@ sidra_allow_finance_demo_vouchers site flags.
 Optional Sales/Finance workflow example (use an explicitly fictional PDF):
     bench --site SITE execute sidra_realestate.december_payment_training.seed_notice --kwargs '{"sales_user":"SALES","finance_user":"FINANCE","agreement":"SSC-...","invoice":"ACC-SINV-...","term":"Training SSC-... installment 09","amount":10,"mode":"Cash","evidence_pdf":"/path/to/training.pdf"}'
 Use a term from the loader output and existing enabled test users. Omit
-finance_user to leave the notice in the Finance queue. The GM can inspect
-records under existing access; cancellation/receipt approval is not simulated.
+finance_user to leave the notice in the Finance queue. For GM agreement confirmation, use seed_gm_cases (see its command below).
 
  Existing posted invoices
 requiring correction are reported for Finance; use native ERPNext review.
@@ -343,6 +342,116 @@ def seed_notice(sales_user, agreement, invoice, term, amount, mode, evidence_pdf
 		return result
 	except Exception:
 		frappe.db.rollback()
+		raise
+	finally:
+		frappe.set_user("Administrator")
+
+
+def seed_gm_cases(sales_user, gm_user, cases, apply=False):
+	"""Stage fictional External sale drafts for the GM to confirm in Berjaya.
+
+	From the bench root, pass one or more cases as JSON kwargs:
+	    bench --site SITE execute sidra_realestate.december_payment_training.seed_gm_cases --kwargs '{"sales_user":"SALES","gm_user":"GM","cases":[{"source":"SSC-...","unit":"TRAINING-UNIT","signed_pdf":"/path/to/case.pdf"}]}'
+
+	Review the preview, then repeat with "apply":true. Each case uses an approved
+	fictional contract as its schedule source, a different available fictional
+	unit, and its own private signed scenario PDF marked fictional. The PDF
+	must describe the selected training unit and terms. The command saves drafts
+	only. The GM reviews and confirms them using the normal action.
+	"""
+	if frappe.session.user != "Administrator" or not all(
+		cint(frappe.conf.get(flag)) == 1 for flag in FLAGS
+	):
+		frappe.throw("Run from an Administrator bench command on the flagged test site.")
+	if (
+		not isinstance(apply, bool) or not isinstance(cases, list) or not cases
+		or not all(
+			isinstance(case, dict)
+			and all(isinstance(case.get(key), str) and case[key].strip()
+				for key in ("source", "unit", "signed_pdf"))
+			for case in cases
+		)
+		or len({case["unit"] for case in cases}) != len(cases)
+	):
+		frappe.throw("Provide distinct training units and a source contract and PDF per case.")
+	if (
+		sales_user in ("Administrator", "Guest") or gm_user in ("Administrator", "Guest", sales_user)
+		or not frappe.db.get_value("User", sales_user, "enabled")
+		or not frappe.db.get_value("User", gm_user, "enabled")
+		or not notices.is_sales(sales_user) or notices.is_general_manager(sales_user)
+		or not notices.is_general_manager(gm_user)
+	):
+		frappe.throw("Supply separate enabled Sales and General Manager users.")
+	try:
+		frappe.set_user(sales_user)
+		results = []
+		for case in sorted(cases, key=lambda row: row["unit"]):
+			unit = frappe.get_doc("Sidra Unit", case["unit"], for_update=apply)
+			unit.check_permission("read")
+			source = links.eligible_agreement(COMPANY, "sale", case["source"])
+			if (
+				source.contract_type != "Installment"
+				or source.down_payment_mode not in (None, "", "None")
+				or money(source.down_payment)
+				or not any(december(row.due_date) for row in source.schedule)
+			):
+				frappe.throw("Choose an approved December installment source without a down payment.")
+			schedule = approved_schedule(source)
+			price = sum(amount for _, amount in schedule)
+			if price != money(source.agreed_price):
+				frappe.throw("The source schedule does not match the agreed price.")
+			ref = f"FICTIONAL GM TRAINING {unit.name}".upper()
+			existing = frappe.db.get_value(CONTRACT, {"company": COMPANY, "external_reference": ref}, "name")
+			if existing:
+				frappe.get_doc(CONTRACT, existing).check_permission("read")
+				results.append({"unit": unit.name, "agreement": existing, "status": "existing"})
+				continue
+			if unit.company != COMPANY or unit.status != "Available":
+				frappe.throw(f"Training unit {unit.name} must be Available under Sidra Homes.")
+			unit_rows = frappe.get_meta(CONTRACT).get_field("units").options
+			if frappe.db.exists(unit_rows, {"parenttype": CONTRACT, "unit": unit.name, "docstatus": 0}):
+				frappe.throw(f"Training unit {unit.name} already has a draft contract.")
+			pdf = Path(case["signed_pdf"])
+			if pdf.suffix.lower() != ".pdf" or not pdf.is_file() or pdf.stat().st_size > 5_000_000:
+				frappe.throw("Provide a private fictional signed scenario PDF under 5 MB per case.")
+			content = pdf.read_bytes()
+			if not content.startswith(b"%PDF-"):
+				frappe.throw("Signed scenario evidence must be a PDF.")
+			if not apply:
+				results.append({"unit": unit.name, "reference": ref, "status": "proposed"})
+				continue
+
+			draft = frappe.get_doc({
+				"doctype": CONTRACT, "company": COMPANY, "customer": source.customer,
+				"contract_type": "Installment", "source": "External (registered)",
+				"external_reference": ref, "signed_on": nowdate(),
+				"agreed_price": float(price), "down_payment_mode": "None",
+			})
+			draft.append("units", {"unit": unit.name, "allocated_price": float(price)})
+			for idx, (due_date, amount) in enumerate(schedule, 1):
+				draft.append("schedule", {
+					"seq": idx, "row_type": "Installment", "due_date": due_date, "amount": float(amount),
+				})
+			draft.insert()
+			attachment = save_file(
+				f"{draft.name}-fictional-gm-approval.pdf", content, CONTRACT, draft.name,
+				is_private=1, df="signed_copy",
+			)
+			draft.signed_copy = attachment.file_url
+			draft.save()
+			frappe.set_user(gm_user)
+			try:
+				draft.reload()
+				draft.check_permission("read")
+				draft.check_permission("submit")
+				draft.check_external_confirmation()
+			finally:
+				frappe.set_user(sales_user)
+			results.append({"unit": unit.name, "agreement": draft.name, "status": "awaiting_gm"})
+		return {"site": frappe.local.site, "apply": apply, "cases": results}
+	except Exception:
+		if apply:
+			frappe.db.rollback()
 		raise
 	finally:
 		frappe.set_user("Administrator")
