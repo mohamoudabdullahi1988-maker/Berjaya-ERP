@@ -10,7 +10,6 @@ import frappe
 from frappe import share
 from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
 from frappe.utils import add_months, getdate
-from frappe.utils.file_manager import save_file
 from sidra_realestate.api import payment_notices as api
 from sidra_realestate.services import agreement_invoices as links
 from sidra_realestate.services import payment_notices as pay
@@ -63,8 +62,9 @@ def attachment(doc, field, label):
     page[NameObject("/Contents")] = writer.add_object(stream) if hasattr(writer, "add_object") else writer._add_object(stream)
     content = BytesIO()
     writer.write(content)
-    file = save_file(f"{doc.name}-{field}.pdf", content.getvalue(), doc.doctype, doc.name,
-                     is_private=1, df=field)
+    file = frappe.get_doc(doctype="File", file_name=f"{doc.name}-{field}.pdf", content=content.getvalue(),
+                          is_private=1, attached_to_doctype=doc.doctype, attached_to_name=doc.name,
+                          attached_to_field=field).insert(ignore_permissions=True)
     return file.file_url
 
 
@@ -248,6 +248,8 @@ def intake(doc, invoice, users, day, i, installment=False):
     with as_user(users["finance"]):
         require(any(r["name"] == name for r in api.get_notices(scope="queue", company=COMPANY)["rows"]),
                 f"Finance cannot find {name}")
+        require(any(action["action"] == "prepare_draft" for action in api.get_notice(name)["actions"]),
+                f"Finance cannot prepare payment for {name}")
         if i % 3 == 2:
             draft = api.prepare_draft_payment(name)["payment_entry"]
             frappe.get_doc("Payment Entry", draft).submit()
@@ -325,17 +327,37 @@ def audit_cases(report, initial):
         require(len(names) == 30 and frappe.db.count(doctype, {"name": ["in", list(names)]}) == 30,
                 f"Missing or duplicated {field} records")
     if initial:
-        invoices = [r["phase_invoice"] for r in rows]
-        require(frappe.db.count("Sales Invoice", {"name": ["in", invoices], "docstatus": 0}) == 10,
-                "Expected 10 Finance draft phase invoices")
+        for field, status, count in (("house_invoice", 1, 30), ("phase_invoice", 1, 20), ("phase_invoice", 0, 10)):
+            names = [r[field] for r in rows]
+            require(frappe.db.count("Sales Invoice", {"name": ["in", names], "docstatus": status}) == count,
+                    f"Expected {count} {field} records with docstatus {status}")
         notices = [r[k] for r in rows for k in ("house_notice","phase_notice","installment_notice") if r[k]]
         for status, count in (("Reported", 27), ("Confirmed", 17)):
             require(frappe.db.count(NOTICE, {"name":["in",notices], "status":status}) == count,
                     f"Expected {count} new {status} notices")
         require(frappe.db.count(HOUSE, {"name":["in",[r["gm"] for r in rows]], "docstatus":0}) == 30,
                 "GM drafts missing")
+        with as_user(report["users"]["sales"]):
+            mine = {r["name"] for r in api.get_notices(scope="mine", company=COMPANY)["rows"]}
+            require(set(notices) <= mine, "Sales cannot see all new notices in My notices")
     count, debit, credit = ledger()
     require(count and debit == credit, "Rehearsal ledger is out of balance")
+
+
+def load_manifest():
+    names = frappe.get_all("File", filters={"file_name": MANIFEST, "is_private": 1}, pluck="name", limit=2)
+    require(len(names) <= 1, "Multiple rehearsal manifests found")
+    return json.loads(frappe.get_doc("File", names[0]).get_content()) if names else None
+
+
+def save_manifest(report):
+    # File writes the content itself and tracks it for rollback. The legacy save_file helper
+    # writes the blob first, which can cause File to treat its own filename as a collision.
+    manifest = document("File", file_name=MANIFEST, content=json.dumps(report, indent=2).encode(), is_private=1)
+    if manifest.file_name != MANIFEST:
+        # The physical path can get a suffix if a failed previous attempt left an orphan blob.
+        manifest.db_set("file_name", MANIFEST, update_modified=False)
+    require(load_manifest() == report, "Cannot read back the private rehearsal manifest")
 
 
 def main():
@@ -356,29 +378,30 @@ def main():
             check_target()
             frappe.set_user("Administrator")
             frappe.flags.mute_emails = True
-            existing = frappe.db.get_value("File", {"file_name": MANIFEST, "is_private": 1}, "name")
-            if existing:
-                report = json.loads(frappe.get_doc("File", existing).get_content())
+            report = load_manifest()
+            if report is not None:
                 audit_cases(report, initial=False)
                 print("Existing training release verified. Trainee progress preserved.")
             else:
                 baseline()
                 backup = new_backup(ignore_files=False, force=True)
-                require(all(Path(p).stat().st_size > 0 for p in
-                            (backup.backup_path_db, backup.backup_path_files, backup.backup_path_private_files)),
-                        "Incomplete rehearsal backup")
-                print("Rehearsal backup:", backup.backup_path_db, flush=True)
+                artifacts = {"database": backup.backup_path_db, "public files": backup.backup_path_files,
+                             "private files": backup.backup_path_private_files, "site config": backup.backup_path_conf}
+                require(all(path and Path(path).is_file() and Path(path).stat().st_size > 0
+                            for path in artifacts.values()), "Incomplete rehearsal backup")
+                for label, path in artifacts.items():
+                    print(f"Rehearsal backup ({label}): {path}", flush=True)
                 report = seed()
                 audit_cases(report, initial=True)
-                manifest = save_file(MANIFEST, json.dumps(report, indent=2).encode(), None, None, is_private=1)
-                require(manifest.file_name == MANIFEST, "Training manifest collision")
+                save_manifest(report)
                 frappe.db.commit()
                 print("Rehearsal training committed. Closing ledger:", report["debit"], "USD per side.")
+                print("Opening cases: 30 house invoices, 30 GM drafts, 30 certified jobs, 20 submitted and 10 draft foundation invoices.")
             first, second, last = report["cases"][0], report["cases"][1], report["cases"][-1]
             print("Sales | Take payment |", last["house"])
             print("Finance | USD 300 installment notice |", second["installment_notice"])
-            print("Finance | construction invoice draft |", last["phase_invoice"])
-            print("GM | agreement awaiting confirmation |", first["gm"])
+            print("Finance | foundation invoice |", last["phase_invoice"])
+            print("GM | agreement |", first["gm"])
             print("All case IDs | private File |", MANIFEST)
         except BaseException:
             if frappe.local.db:

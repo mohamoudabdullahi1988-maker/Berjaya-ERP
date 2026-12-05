@@ -9,12 +9,28 @@ from frappe.tests import IntegrationTestCase
 from sidra_realestate.api.test_payment_notices import FINANCE, GM, REPORTER, WALLET, PaymentNoticeFixtures
 from sidra_realestate.tests.helpers import BUYER, COMPANY, PROJECT_MANAGER, unique
 
+SEED = Path(__file__).resolve().parents[2] / "deploy/rehearsal_training/seed.py"
+
+
+class TestRehearsalManifest(IntegrationTestCase):
+	def test_manifest_round_trips_with_an_orphan_from_an_earlier_attempt(self):
+		seed = runpy.run_path(str(SEED))["main"].__globals__
+		seed["MANIFEST"] = f"{unique('rehearsal-manifest')}.json"
+		orphan = Path(frappe.get_site_path("private", "files", seed["MANIFEST"]))
+		orphan.write_bytes(b"previous attempt")
+		self.addCleanup(orphan.unlink)
+		report = {"cases": [{"house": "fictional-agreement"}]}
+		with seed["as_user"]("Administrator"):
+			self.assertIsNone(seed["load_manifest"]())
+			seed["save_manifest"](report)
+			self.assertEqual(seed["load_manifest"](), report)
+			self.assertEqual(orphan.read_bytes(), b"previous attempt")
+
 
 class TestDecemberTrainingRelease(PaymentNoticeFixtures, IntegrationTestCase):
 	def test_sale_stage_receipt_and_gm_draft(self):
-		module = Path(__file__).resolve().parents[2] / "deploy/rehearsal_training/seed.py"
-		api = runpy.run_path(str(module))
-		api["document"].__globals__["COMPANY"] = COMPANY
+		api = runpy.run_path(str(SEED))["main"].__globals__
+		api["COMPANY"] = COMPANY
 		users = dict(sales=REPORTER, finance=FINANCE, gm=GM, pm=PROJECT_MANAGER, mode=WALLET)
 		key = unique("_T-BJT")
 		with api["as_user"]("Administrator"):
