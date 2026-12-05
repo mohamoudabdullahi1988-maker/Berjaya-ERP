@@ -6,7 +6,7 @@
 
 ## Docs — 1 Dec 2026
 
-- Record G52–G55 in `docs/DECISIONS-AND-GATES_v0.7.md`: OpenCode owns implementation from 1 Dec 2026; the next work order is to make the read-only Berjaya screens editable, starting with Sales (Sidra Reservation and Sidra Sale Quotation); the workflow stays in a window opened from a saved record (G39/G46); public checks are accepted for handoff verification. `AGENTS.md`, `CLAUDE.md` and `README.md` point to v0.7.
+- Record G52–G55 in `docs/DECISIONS-AND-GATES_v0.7.md`: revised G52 assigns engineering to Codex, bounded delegated tasks to OpenCode with local Qwen and independent acceptance-evidence review to Gemini. Mohamoud retains business decisions, final approval and VPS deployment; the next work order is to make the read-only Berjaya screens editable, starting with Sales (Sidra Reservation and Sidra Sale Quotation); the workflow stays in a window opened from a saved record (G39/G46); public checks are accepted for handoff verification. `AGENTS.md`, `CLAUDE.md` and `README.md` point to v0.7.
 
 ## 0.1.98 — 30 Nov 2026
 

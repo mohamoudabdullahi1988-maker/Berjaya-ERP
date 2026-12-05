@@ -16,9 +16,9 @@ Users see **Berjaya** as the software and **Sidra** as the company using it. Tes
 
 ## Roles
 
-- OpenCode owns all Berjaya implementation, tests and pull requests from 1 Dec 2026 (decision G52). It may split work across its own workers, one `feature/` branch and PR each.
-- Claude Code is no longer the owner; Codex remains retired (G47).
-- Mohamoud / Sidra management owns business decisions and final approval.
+- Codex owns architecture, complex implementation, debugging, tests and release engineering under revised G52.
+- OpenCode with local Qwen handles bounded tasks delegated to it. Gemini independently reviews acceptance evidence.
+- Mohamoud retains business decisions, final approval and execution of the VPS deployment.
 
 ## Hard rules
 1. Build only against the working spec. Ambiguity or conflict → open a GitHub issue labelled `spec-question`; never guess on money, dates, penalties, refunds or ownership.

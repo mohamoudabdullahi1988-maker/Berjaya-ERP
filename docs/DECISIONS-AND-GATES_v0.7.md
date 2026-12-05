@@ -9,9 +9,11 @@
 | Date | 1 Dec 2026 |
 | Owner of business decisions | Mohamoud Abdullahi Sheikh / Sidra management |
 
-## G52 · OpenCode takes over Berjaya implementation (1 Dec 2026)
+## G52 · Berjaya engineering ownership (1 Dec 2026, revised 5 Dec 2026)
 
-The 1 Dec 2026 handoff is addressed to OpenCode. OpenCode owns Berjaya implementation, tests and pull requests from this date. Claude Code is no longer the owning agent; Codex remains retired under G47. OpenCode may split work across its own workers, each on its own `feature/<module>-<item>` branch from `develop` with its own PR. Merging follows G6: CI green, one PR at a time. Mohamoud / Sidra management keep business decisions and final approval. No business rule, posting gate or approval limit changes with this decision.
+Mohamoud revised the 1 December assignment on 5 December 2026. Codex owns architecture, complex implementation, debugging, tests and release engineering. OpenCode with local Qwen handles bounded tasks delegated to it. Gemini independently reviews acceptance evidence. Mohamoud retains business decisions, final approval and execution of the VPS deployment.
+
+Use `feature/<module>-<item>` branches from `develop`. G6 requires green CI and one merge at a time. Business, posting, permission and approval rules remain in force.
 
 `AGENTS.md`, `CLAUDE.md` and `README.md` point to this decision instead of naming Claude Code as owner.
 
@@ -33,5 +35,6 @@ For this handoff, public checks are accepted as verification of the live instanc
 
 | Version | Date | Change |
 | --- | --- | --- |
-| 0.7 | 1 Dec 2026 | G52: OpenCode owns implementation; G53: next work order is to make the read-only screens editable, starting with Sales; G54: workflow stays in a window from a saved record; G55: public checks accepted for handoff verification. |
+| 0.7 | 5 Dec 2026 | G52 revised to assign engineering to Codex, bounded delegated tasks to OpenCode with local Qwen and independent acceptance-evidence review to Gemini. |
+| 0.7 | 1 Dec 2026 | Original handoff assigned implementation to OpenCode (G52); G53: next work order is to make the read-only screens editable, starting with Sales; G54: workflow stays in a window from a saved record; G55: public checks accepted for handoff verification. |
 | 0.6 | 29 Nov 2026 | G47: Codex retired; Claude Code owned all Berjaya work. G48–G51: GM confirmation, phone numbers, payment capture and Sales balances. |

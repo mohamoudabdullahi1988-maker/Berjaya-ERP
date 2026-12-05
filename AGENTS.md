@@ -1,6 +1,6 @@
 # AGENTS.md — Berjaya-ERP
 
-Instructions for coding agents in this repository. Start with [the current ownership and work order](docs/DECISIONS-AND-GATES_v0.7.md), [the previous work split](docs/DECISIONS-AND-GATES_v0.6.md), [workspace decision G39](docs/DECISIONS-AND-GATES_v0.5.md) and the [delivery handover](docs/DECISIONS-AND-GATES_v0.3.md). OpenCode owns all Berjaya implementation, tests and pull requests from 1 Dec 2026 (G52); Claude Code is no longer the owner and Codex remains retired (G47). Another agent coordinates through open PRs and does not take over an owned branch.
+Instructions for coding agents in this repository. Start with [the current ownership and work order](docs/DECISIONS-AND-GATES_v0.7.md), [the previous work split](docs/DECISIONS-AND-GATES_v0.6.md), [workspace decision G39](docs/DECISIONS-AND-GATES_v0.5.md) and the [delivery handover](docs/DECISIONS-AND-GATES_v0.3.md). Under revised G52, Codex leads engineering, OpenCode with local Qwen handles bounded tasks delegated to it, and Gemini independently reviews acceptance evidence. Mohamoud retains business decisions, final approval and VPS deployment.
 
 Follow [CLAUDE.md](CLAUDE.md) for the shared rules and commands. Read [v0.2](docs/DECISIONS-AND-GATES_v0.2.md) for existing decisions and financial gates.
 
