@@ -2,12 +2,12 @@
 $ErrorActionPreference = 'Stop'
 $server = '5.253.233.218'
 $base = "https://${server}:8443"
-$expected = '1606D342B29EF898FA407D6F1ABD77C36BB0E83FE287691F52AC7B1583AAF5D7'
+$expected = '16:06:D3:42:B2:9E:F8:98:FA:40:7D:6F:1A:BD:77:C3:6B:B0:E8:3F:E2:87:69:1F:52:AC:7B:15:83:AA:F5:D7'
 
 function Get-CertificateHash($certificate) {
     $sha = [Security.Cryptography.SHA256]::Create()
     try {
-        return [BitConverter]::ToString($sha.ComputeHash($certificate.RawData)).Replace('-', '')
+        return [BitConverter]::ToString($sha.ComputeHash($certificate.RawData)).Replace('-', ':')
     } finally {
         $sha.Dispose()
     }
