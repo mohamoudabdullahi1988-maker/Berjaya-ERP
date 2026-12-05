@@ -25,6 +25,7 @@ from frappe import _
 from frappe.utils import cstr, get_fullname
 
 from sidra_realestate.services import form_rules
+from sidra_realestate.services.reservations import RESERVE_ROLES, can_edit_notes, update_notes
 
 # ---------------------------------------------------------------------- what the engine serves
 DATA_TYPES = {
@@ -58,8 +59,6 @@ DATA_TYPES = {
 DISPLAY_ONLY_TYPES = {"Read Only", "Geolocation", "JSON", "Dynamic Link", "Text Editor"}
 LAYOUT_TYPES = {"Section Break", "Column Break", "Tab Break"}
 NEVER_WRITTEN = {"naming_series", "amended_from", "docstatus", "name", "owner", "creation", "modified"}
-
-RESERVE_ROLES = ("Sidra Sales User", "Sidra Sales Manager")
 
 
 def _unit_actions(doc):
@@ -109,16 +108,34 @@ def _unit_actions(doc):
 
 
 def _reservation_actions(doc):
-	if doc.status == "Active" and set(RESERVE_ROLES) & set(frappe.get_roles()):
-		return [
+	if doc.status != "Active" or not set(RESERVE_ROLES) & set(frappe.get_roles()):
+		return []
+	actions = []
+	if can_edit_notes(doc):
+		actions.append(
 			{
-				"key": "cancel_reservation",
-				"label": _("Cancel reservation"),
-				"confirm": _("Cancel reservation {0} and release the unit?").format(doc.name),
-				"tone": "danger",
+				"key": "edit_reservation_notes",
+				"label": _("Edit notes"),
+				"submit_label": _("Save notes"),
+				"ask": [
+					{
+						"fieldname": "notes",
+						"label": _("Notes"),
+						"fieldtype": "Small Text",
+						"default": doc.notes or "",
+					}
+				],
 			}
-		]
-	return []
+		)
+	return [
+		*actions,
+		{
+			"key": "cancel_reservation",
+			"label": _("Cancel reservation"),
+			"confirm": _("Cancel reservation {0} and release the unit?").format(doc.name),
+			"tone": "danger",
+		},
+	]
 
 
 def _kyc_actions(doc):
@@ -149,6 +166,14 @@ def _run_cancel_reservation(doc, args):
 	reservation = doc.name if doc.doctype == "Sidra Reservation" else doc.current_reservation
 	cancel_reservation(reservation)
 	return {"message": _("Reservation {0} cancelled").format(reservation)}
+
+
+def _run_edit_reservation_notes(doc, args):
+	locked = frappe.get_doc(doc.doctype, doc.name, for_update=True)
+	locked.check_permission("read")
+	check_not_stale(locked, cstr(doc.modified))
+	update_notes(locked, args.get("notes"))
+	return {"message": _("Reservation notes saved.")}
 
 
 def _run_verify_kyc(doc, args):
@@ -500,6 +525,7 @@ RUNNERS = {
 	"approve_contract": _run_approve_contract,
 	"reserve_unit": _run_reserve,
 	"cancel_reservation": _run_cancel_reservation,
+	"edit_reservation_notes": _run_edit_reservation_notes,
 	"verify_kyc": _run_verify_kyc,
 	"approve_discount": _run_approve_discount,
 	"confirm_final_payment": _run_confirm_final_payment,
@@ -961,6 +987,7 @@ def _public_action(action):
 	return {
 		"key": action["key"],
 		"label": action["label"],
+		**({"submit_label": action["submit_label"]} if "submit_label" in action else {}),
 		"ask": action.get("ask") or [],
 		"confirm": action.get("confirm"),
 		"tone": action.get("tone") or "primary",

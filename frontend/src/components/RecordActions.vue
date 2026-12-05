@@ -194,7 +194,7 @@ defineExpose({ reload: load })
       </div>
       <div class="bj-toolbar">
         <button type="button" class="bj-btn bj-btn--primary" :disabled="busy" @click="go">
-          <span v-if="busy" class="ra__spin" aria-hidden="true" />{{ pending.title }}
+          <span v-if="busy" class="ra__spin" aria-hidden="true" />{{ pending.action?.submit_label || pending.title }}
         </button>
         <button type="button" class="bj-btn" :disabled="busy" @click="pending = null">Back</button>
       </div>
