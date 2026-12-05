@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.100 — 5 Dec 2026
+
+- Sales Users and Sales Managers can edit Notes on an accessible active reservation from its saved Berjaya record (G53). The reservation service validates and audits the save. Workflow opens from the saved record (G54).
+
 ## 0.1.99 — 30 Nov 2026
 
 - Payment notices follow-ups (G50): a notice waiting more than one business day now appears in Home's **Needs attention** for Finance, naming who reported it, with Assign, Snooze and Resolve; the **Today** page counts **Payments to confirm** (Finance) and **Payments returned to me** (Sales); and the **customer answer card** offers **Take payment** on each agreement whose verified balance is known, opening the payment form for that agreement.
