@@ -1,7 +1,12 @@
 """Exercise the release's actual house and milestone flows with ordinary role accounts."""
 
+import json
 import runpy
+import subprocess
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import TestCase
+from unittest.mock import Mock, patch
 
 import frappe
 from frappe.tests import IntegrationTestCase
@@ -14,6 +19,30 @@ from sidra_realestate.api.test_payment_notices import (
 	PaymentNoticeFixtures,
 )
 from sidra_realestate.tests.helpers import BUYER, COMPANY, PROJECT_MANAGER, unique
+
+
+class TestTrainingCutover(TestCase):
+	def test_recovery_on_either_side_of_directory_switch(self):
+		folder = Path(__file__).resolve().parents[2] / "deploy/training_release"
+		subprocess.run(["bash", "-n", str(folder / "deploy.sh")], check=True)
+		with patch("pwd.getpwnam", return_value=Mock()):
+			release = runpy.run_path(str(folder / "release.py"))
+		environment = release["restore_previous"].__globals__
+		with TemporaryDirectory() as location:
+			base = Path(location)
+			active, old, state = base / "site", base / "previous", base / "journal.json"
+			active.mkdir()
+			old.mkdir()
+			for swapped in (False, True):
+				previous = {"db_name": "original"}
+				training = {release["MARK"]: "candidate"}
+				release["save"](active / "site_config.json", training if swapped else previous)
+				release["save"](old / "site_config.json", previous if swapped else training)
+				release["save"](state, dict(id="candidate", previous=str(old), services=[]))
+				with patch.dict(environment, TARGET=active, health=Mock(), start=Mock()):
+					release["restore_previous"](state)
+				self.assertEqual(json.loads((active / "site_config.json").read_text()), previous)
+				self.assertEqual(json.loads(state.read_text())["status"], "rolled-back")
 
 
 class TestDecemberTrainingRelease(PaymentNoticeFixtures, IntegrationTestCase):

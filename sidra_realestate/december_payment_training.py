@@ -19,13 +19,13 @@ No Payment Entry is submitted. See run() output for December terms.
 """
 
 from datetime import date
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
-from decimal import Decimal, ROUND_HALF_UP
 
 import frappe
-from frappe.utils.file_manager import save_file
 from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
 from frappe.utils import cint, getdate, nowdate
+from frappe.utils.file_manager import save_file
 
 from sidra_realestate.api import payment_notices as payment_api
 from sidra_realestate.services import agreement_invoices as links
@@ -351,7 +351,7 @@ def seed_gm_cases(sales_user, gm_user, cases, apply=False):
 	"""Stage fictional External sale drafts for the GM to confirm in Berjaya.
 
 	From the bench root, pass one or more cases as JSON kwargs:
-	    bench --site SITE execute sidra_realestate.december_payment_training.seed_gm_cases --kwargs '{"sales_user":"SALES","gm_user":"GM","cases":[{"source":"SSC-...","unit":"TRAINING-UNIT","signed_pdf":"/path/to/case.pdf"}]}'
+	bench --site SITE execute sidra_realestate.december_payment_training.seed_gm_cases --kwargs '{"sales_user":"SALES","gm_user":"GM","cases":[{"source":"SSC-...","unit":"TRAINING-UNIT","signed_pdf":"/path/to/case.pdf"}]}'
 
 	Review the preview, then repeat with "apply":true. Each case uses an approved
 	fictional contract as its schedule source, a different available fictional

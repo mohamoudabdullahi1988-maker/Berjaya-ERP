@@ -72,21 +72,24 @@ def actors():
     recent = frappe.get_all(NOTICE, filters={"company": COMPANY, "status": "Confirmed"},
                             fields=["reported_by", "confirmed_by", "mode_of_payment"], order_by="creation desc")
     require(recent, "No confirmed rehearsal receipts to identify the collection workflow")
-    def choose(roles, suggested, disallow=()):
-        choices = list(suggested) + frappe.get_all("Has Role", filters={"role": roles[0], "parenttype": "User"},
+    def choose(roles, suggested, disallow=(), alternatives=()):
+        pool = [roles[0], *alternatives]
+        choices = list(suggested) + frappe.get_all("Has Role", filters={"role": ["in", pool], "parenttype": "User"},
                                                    pluck="parent", order_by="parent asc")
         for name in dict.fromkeys(choices):
             if not name or name in ("Administrator", "Guest") or not frappe.db.get_value("User", name, "enabled"):
                 continue
             held = set(frappe.get_roles(name))
-            if held.issuperset(roles) and not held.intersection(disallow):
+            if held.intersection(pool) and held.issuperset(roles[1:]) and not held.intersection(disallow):
                 return name
         raise RuntimeError(f"No enabled rehearsal actor with {roles}")
     sales = choose(["Sidra Sales User"], [r.reported_by for r in recent] + ["demo.sales@example.com"],
-                   ("Accounts Manager", "Sidra General Manager"))
+                   ("Accounts Manager", "Sidra General Manager"), alternatives=("Sidra Sales Manager",))
     finance = choose(["Accounts Manager", "Sidra Finance Reviewer"], [r.confirmed_by for r in recent] + ["demo.finance@example.com"],
                      ("Sidra General Manager",))
-    gm = choose(["Sidra General Manager"], ["demo.gm@example.com"])
+    approvers = frappe.get_all(HOUSE, filters={"company":COMPANY,"docstatus":1},
+                               pluck="terms_approved_by", order_by="creation desc", limit_page_length=100)
+    gm = choose(["Sidra General Manager"], [*approvers, "demo.gm@example.com"])
     pm = choose(["Sidra Project Manager"], ["demo.pm@example.com"])
     require(len({sales, finance, gm, pm}) == 4, "Four distinct training actors are required")
     return dict(sales=sales, finance=finance, gm=gm, pm=pm, mode=recent[0].mode_of_payment)

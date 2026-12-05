@@ -15,6 +15,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from contextlib import contextmanager, ExitStack
 
 LIVE = Path("/home/frappe/sidra/frappe-bench")
 SOURCE = Path("/home/frappe/berjaya-rehearsal-bench")
@@ -154,6 +155,39 @@ def switch(a, b):
         raise OSError(errno, os.strerror(errno))
 
 
+@contextmanager
+def isolated_cache(work):
+    # Staging hooks may enqueue background work. Keep those queues away from live workers.
+    with tempfile.TemporaryDirectory(prefix="berjaya-rq-", dir="/tmp") as temp:
+        own(temp)
+        socket = Path(temp)/"redis.sock"
+        with sp.Popen(["redis-server","--port","0","--unixsocket",str(socket),"--unixsocketperm","700",
+                       "--save","","--appendonly","no"],cwd=work,user=ACCOUNT.pw_uid,group=ACCOUNT.pw_gid,
+                      extra_groups=[], stdout=sp.DEVNULL) as process:
+            try:
+                for _ in range(100):
+                    if socket.is_socket():
+                        break
+                    ensure(process.poll() is None, "Candidate Redis failed to start")
+                    time.sleep(0.05)
+                ensure(socket.is_socket(), "Candidate Redis socket unavailable")
+                yield "unix://"+str(socket)
+            finally:
+                if process.poll() is None:
+                    process.terminate()
+                process.wait(timeout=15)
+
+
+def discard_unpublished(admin, db, work, parked):
+    if parked.exists() or read(TARGET/"site_config.json").get("db_name") == db:
+        return
+    ensure(re.fullmatch(r"bjt26_[0-9a-f]{10}",db), "Unexpected candidate database identifier")
+    query(admin,f"drop database `{db}`; drop user if exists '{db}'@'localhost'")
+    # Only this run's disposable candidate is removed. Source and live backups are separate.
+    if work.parent.parent == STATE and work.name == "work" and work.is_dir():
+        shutil.rmtree(work)
+
+
 def as_frappe(args, **kwargs):
     return run(["sudo","-H","-u","frappe","--", *map(str,args)], cwd=LIVE/"sites", **kwargs)
 
@@ -259,9 +293,9 @@ def deploy():
     ensure(all(str(src.get(f)) in ("1","True") for f in FLAGS), "Source lacks its rehearsal finance flags")
     ensure(not live.get("db_ssl_ca"), "This release expects local MariaDB without client TLS")
     py = interpreter()
-    for binary in (SQL, DUMP, "supervisorctl", "rsync", "curl", "sudo"):
+    for binary in (SQL, DUMP, "supervisorctl", "rsync", "curl", "sudo", "redis-server"):
         ensure(shutil.which(binary), f"Missing executable {binary}")
-    with tempfile.TemporaryDirectory(prefix="db-", dir=run_dir) as private:
+    with tempfile.TemporaryDirectory(prefix="db-", dir=run_dir) as private, ExitStack() as cleanup:
         secrets_dir = Path(private)
         so = options(src,"src",secrets_dir)
         lo = options(live,"live",secrets_dir)
@@ -292,6 +326,7 @@ def deploy():
         query(admin,f"create database `{db}` character set utf8mb4 collate utf8mb4_unicode_ci; "
               f"create user '{db}'@'localhost' identified by '{password}'; "
               f"grant all on `{db}`.* to '{db}'@'localhost'")
+        cleanup.callback(discard_unpublished, admin, db, work, previous)
         # Copy site files and the manifest without copying backup archives or network configuration.
         shadow.mkdir(mode=0o700)
         own(shadow)
@@ -318,7 +353,13 @@ def deploy():
         # Drop restored web sessions. The training site keeps outgoing email muted and its scheduler paused.
         query(candidate,"delete from `tabSessions`",db)
         result = work/"training-cases.json"
-        as_frappe(["env","FRAPPE_STREAM_LOGGING=1","BERJAYA_CANDIDATE_DB="+db,py,script,site_id,work,result])
+        with isolated_cache(work) as url:
+            staging = dict(config,redis_cache=url,redis_queue=url,redis_socketio=url,use_rq_auth=0)
+            save(shadow/"site_config.json",staging)
+            own(shadow/"site_config.json")
+            as_frappe(["env","FRAPPE_STREAM_LOGGING=1","BERJAYA_CANDIDATE_DB="+db,py,script,site_id,work,result])
+            save(shadow/"site_config.json",config)
+            own(shadow/"site_config.json")
         report = read(result)
         audit_database(candidate,db,report)
         # Confirm all local attachments survived the snapshot, including Sales evidence and signed contracts.
@@ -360,7 +401,12 @@ def deploy():
             raise
         print(f"DEPLOYED {SITE}: 30 house invoices, 30 certified jobs (20 posted phase invoices, 10 drafts), "
               f"30 GM approvals pending. Ledger {report['debit']} Dr / {report['credit']} Cr.")
-        print("Case IDs and role accounts:",journal["report"])
+        first = report["cases"][0]
+        print(f"Sales ({report['users']['sales']}): open Take payment and search {first['house']}.")
+        print(f"Finance ({report['users']['finance']}): open payment notice {first['house_notice']} "
+              f"or phase invoice draft {report['cases'][-1]['phase_invoice']}.")
+        print(f"GM ({report['users']['gm']}): review agreement {first['gm']}.")
+        print("All case IDs and role accounts:",journal["report"])
         print("Previous database retained. Full rollback: sudo python3",STATE/"release.py","rollback")
 
 
@@ -388,6 +434,9 @@ if __name__ == "__main__":
         main()
     except sp.CalledProcessError as err:
         # Keep option file contents and SQL out of logs.
-        sys.exit(f"STOPPED: {Path(str(err.cmd[0])).name} exited {err.returncode}. {(err.stderr or '')!s}" )
+        detail = str(err.stderr or "").strip()
+        if "identified by" in detail.lower() or "password=" in detail.lower():
+            detail = "MariaDB rejected the credential operation."
+        sys.exit(f"STOPPED: {Path(str(err.cmd[0])).name} exited {err.returncode}. {detail}")
     except (RuntimeError,OSError) as err:
         sys.exit(f"STOPPED: {err}")
