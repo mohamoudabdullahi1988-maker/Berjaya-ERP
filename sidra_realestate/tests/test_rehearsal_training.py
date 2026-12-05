@@ -42,6 +42,13 @@ class TestRehearsalManifest(IntegrationTestCase):
 
 
 class TestDecemberTrainingRelease(PaymentNoticeFixtures, IntegrationTestCase):
+	@classmethod
+	def setUpClass(cls):
+		# IntegrationTestCase rolls back the fixture's Fiscal Year but Redis keeps the cached row.
+		# Register first so this runs after Frappe's class rollback.
+		cls.addClassCleanup(lambda: frappe.cache.delete_key("fiscal_years"))
+		super().setUpClass()
+
 	def test_sale_stage_receipt_and_gm_draft(self):
 		api = runpy.run_path(str(SEED))["main"].__globals__
 		api["COMPANY"] = COMPANY
