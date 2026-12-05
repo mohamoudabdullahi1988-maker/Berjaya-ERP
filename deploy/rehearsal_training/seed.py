@@ -10,9 +10,7 @@ import frappe
 from frappe import share
 from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
 from frappe.utils import add_months, getdate
-from sidra_realestate.api import payment_notices as api
 from sidra_realestate.services import agreement_invoices as links
-from sidra_realestate.services import payment_notices as pay
 from sidra_realestate.services.construction_projects import create_project
 from sidra_realestate.sidra_construction.doctype.sidra_construction_job.sidra_construction_job import certify_stage
 from sidra_realestate.sidra_construction.doctype.sidra_construction_quotation.sidra_construction_quotation import approve_contract
@@ -20,7 +18,6 @@ from sidra_realestate.sidra_construction.doctype.sidra_construction_quotation.si
 COMPANY = "Sidra Homes"
 HOUSE = links.AGREEMENTS["sale"]
 JOB = links.AGREEMENTS["construction"]
-NOTICE = pay.NOTICE
 PREFIX = "BJT26"
 FLAGS = ("sidra_allow_demo_data", "sidra_finance_demo_site", "sidra_allow_finance_demo_vouchers")
 
@@ -69,7 +66,9 @@ def attachment(doc, field, label):
 
 
 def actors():
-    recent = frappe.get_all(NOTICE, filters={"company": COMPANY, "status": "Confirmed"},
+    from sidra_realestate.services import payment_notices as pay
+
+    recent = frappe.get_all(pay.NOTICE, filters={"company": COMPANY, "status": "Confirmed"},
                             fields=["reported_by", "confirmed_by", "mode_of_payment"], order_by="creation desc")
     require(recent, "No confirmed rehearsal receipts to identify the collection workflow")
     def choose(roles, suggested, disallow=(), alternatives=()):
@@ -107,6 +106,8 @@ def ledger():
 
 
 def baseline():
+    from sidra_realestate.services.payment_notices import NOTICE
+
     count, debit, credit = ledger()
     require((count, debit, credit) == (512, 1516375, 1516375),
             f"Rehearsal ledger differs from handover: {count} rows, {debit} Dr, {credit} Cr")
@@ -229,6 +230,9 @@ def phase_invoice(job, item, day, submit):
 
 
 def intake(doc, invoice, users, day, i, installment=False):
+    from sidra_realestate.api import payment_notices as api
+    from sidra_realestate.services.payment_notices import NOTICE
+
     with as_user(users["sales"]):
         require(any(r["agreement"] == doc.name for r in api.find_agreements(doc.name)["rows"]),
                 f"Sales cannot find {doc.name} in Take payment")
@@ -258,8 +262,10 @@ def intake(doc, invoice, users, day, i, installment=False):
 
 
 def seed():
+    from sidra_realestate.services.payment_notices import today_local
+
     users = actors()
-    day = getdate(pay.today_local())
+    day = getdate(today_local())
     template = make_terms(day)
     scheme = document("Sidra Scheme", scheme_code=PREFIX, scheme_name="Fictional house training",
                       company=COMPANY, district="Training", neighbourhood="Training", location="Training").name
@@ -319,6 +325,9 @@ def check_target():
 
 
 def audit_cases(report, initial):
+    from sidra_realestate.api import payment_notices as api
+    from sidra_realestate.services.payment_notices import NOTICE
+
     rows = report["cases"]
     require(len(rows) == 30, "Incomplete rehearsal manifest")
     for field, doctype in (("house", HOUSE), ("gm", HOUSE), ("job", JOB),

@@ -1,7 +1,10 @@
 """Exercise rehearsal billing and collections with the site's normal role fixtures."""
 
 import runpy
+import subprocess
+import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import frappe
 from frappe.tests import IntegrationTestCase
@@ -13,6 +16,17 @@ SEED = Path(__file__).resolve().parents[2] / "deploy/rehearsal_training/seed.py"
 
 
 class TestRehearsalManifest(IntegrationTestCase):
+	def test_worker_loads_before_frappe_site_initialization(self):
+		with TemporaryDirectory() as directory:
+			process = subprocess.run(
+				[sys.executable, "-c", "import runpy, sys; runpy.run_path(sys.argv[1])", str(SEED)],
+				cwd=directory,
+				capture_output=True,
+				text=True,
+				check=False,
+			)
+		self.assertEqual(process.returncode, 0, process.stderr)
+
 	def test_manifest_round_trips_with_an_orphan_from_an_earlier_attempt(self):
 		seed = runpy.run_path(str(SEED))["main"].__globals__
 		seed["MANIFEST"] = f"{unique('rehearsal-manifest')}.json"
