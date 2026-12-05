@@ -20,6 +20,7 @@ from sidra_realestate.tests.helpers import (
 	ensure_customer,
 	ensure_user,
 	ensure_verified_kyc,
+	make_job,
 	make_scheme,
 	make_unit,
 	unique,
@@ -139,6 +140,8 @@ class TestDueToday(IntegrationTestCase):
 			get_due_list(COMPANY)
 		self.contract()
 		with as_user(PROJECT_MANAGER):
+			# The company selector can establish scope from a readable construction job.
+			make_job(plot_number=unique("_T-DUE-JOB"))
 			data = get_due_list(COMPANY)
 			self.assertFalse(data["available"])
 			self.assertEqual(data["rows"], [])
