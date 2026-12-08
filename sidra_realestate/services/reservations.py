@@ -78,6 +78,34 @@ def cancel_reservation(reservation: str) -> None:
 		frappe.throw(_("Only an active reservation can be cancelled"))
 
 
+def can_edit_notes(doc):
+	return (
+		doc.status == "Active"
+		and doc.docstatus == 0
+		and bool(set(RESERVE_ROLES) & set(frappe.get_roles()))
+		and doc.has_permlevel_access_to("notes")
+		and frappe.has_permission("Sidra Unit", "read", doc=doc.unit)
+	)
+
+
+def update_notes(doc, notes):
+	"""Update only Notes on the reservation row locked by the record action."""
+	doc.check_permission("read")
+	if not can_edit_notes(doc):
+		frappe.throw(
+			_("You can only edit notes on an active reservation you can access"), frappe.PermissionError
+		)
+	if not isinstance(notes, str):
+		frappe.throw(_("Enter the reservation notes as text"))
+	# Frappe stores Small Text in a MariaDB TEXT column (65,535 bytes).
+	if len(notes.encode("utf-8")) > 65_535:
+		frappe.throw(_("The notes are too long. Shorten them and save again."))
+	if notes != (doc.notes or ""):
+		doc.notes = notes
+		doc.flags.via_service = True
+		doc.save(ignore_permissions=True)
+
+
 def expire_reservations() -> None:
 	"""Daily scheduler job: expire reservations whose last day has passed."""
 	stale = frappe.get_all(
