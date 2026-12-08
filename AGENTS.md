@@ -1,6 +1,6 @@
 # AGENTS.md — Berjaya-ERP
 
-Instructions for Codex and other coding agents in this repository. Start with [the current work split](docs/DECISIONS-AND-GATES_v0.6.md), [workspace decision G39](docs/DECISIONS-AND-GATES_v0.5.md) and the [delivery handover](docs/DECISIONS-AND-GATES_v0.3.md). Codex is no longer on the project (G47, 29 Nov 2026); Claude Code owns all Berjaya work. Any other agent coordinates through open PRs and does not take over an owned branch.
+Instructions for coding agents in this repository. Start with [the current ownership and work order](docs/DECISIONS-AND-GATES_v0.7.md), [the previous work split](docs/DECISIONS-AND-GATES_v0.6.md), [workspace decision G39](docs/DECISIONS-AND-GATES_v0.5.md) and the [delivery handover](docs/DECISIONS-AND-GATES_v0.3.md). Under revised G52, Codex leads engineering, OpenCode with local Qwen handles bounded tasks delegated to it, and Gemini independently reviews acceptance evidence. Mohamoud retains business decisions, final approval and VPS deployment.
 
 Follow [CLAUDE.md](CLAUDE.md) for the shared rules and commands. Read [v0.2](docs/DECISIONS-AND-GATES_v0.2.md) for existing decisions and financial gates.
 
@@ -12,4 +12,4 @@ Users see **Berjaya** as the software and **Sidra** as the company using it. Tes
 - Business (company records such as Company **Sidra Homes**, contracts, invoices, receipts, statements, letterheads) → **Sidra**. Never renamed, merged or rebranded.
 - Internal identifier a user does not read as branding (app `sidra_realestate`, site `sidra.local`, `sidra_*` flags, DocType, field and role names, naming series such as `SSC-…`, routes, the repository) → unchanged.
 
-Before starting, check open pull requests and branches from Claude Code, and continue the unfinished one instead of starting over. Merge into `develop` only when CI is green (decision G6).
+Before starting, check open pull requests and branches, and continue the unfinished one instead of starting over. Merge into `develop` only when CI is green (decision G6).
